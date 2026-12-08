@@ -1,0 +1,99 @@
+/* islesInstitute_dissolution_faceplateTool — what the page adds to controlgui.css.
+   Black, white, one blue. Hairlines. No radius, no shadow. Blue is live: selection, scoring, values. */
+html, body { margin: 0; height: 100%; overflow: hidden; }
+:root { --fp-cut: #ff0000; }   /* cut through, on screen only; the laser colours are settings */
+.force-hidden { display: none !important; }   /* a control that stands aside (the screw spacing while the engine places the screws) */
+.cg-stage svg.fp-view { position: absolute; inset: 0; width: 100%; height: 100%; display: block; background: var(--cg-white); cursor: grab; touch-action: none; }
+.cg-stage svg.fp-view:active { cursor: grabbing; }
+
+/* drawing */
+.fp-view .sheet { fill: var(--cg-white); stroke: none; }
+.fp-view .member { fill: #f1f1f1; stroke: #bdbdbd; stroke-width: 0.6px; vector-effect: non-scaling-stroke; }
+.fp-view .slot { stroke: #c9c9c9; stroke-width: 2px; vector-effect: non-scaling-stroke; }
+.fp-view .board { fill: none; stroke: #9a9a9a; stroke-width: 0.8px; stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; }
+.fp-view .field { fill: none; stroke: var(--cg-black); stroke-opacity: calc(var(--grid-op, 0.35) * 1.4); stroke-width: 0.6px; stroke-dasharray: 2 3; vector-effect: non-scaling-stroke; }
+.fp-view .cell { fill: none; stroke: var(--cg-blue); stroke-opacity: calc(var(--grid-op, 0.35) * 0.5); stroke-width: 0.6px; vector-effect: non-scaling-stroke; }
+.fp-view .sub { stroke: var(--cg-blue); stroke-opacity: calc(var(--grid-op, 0.35) * 0.15); stroke-width: 0.5px; vector-effect: non-scaling-stroke; }
+.fp-view .base { stroke: var(--cg-blue); stroke-opacity: calc(var(--grid-op, 0.35) * 0.4); stroke-width: 0.5px; stroke-dasharray: 1 3; vector-effect: non-scaling-stroke; }
+.fp-view .keep { fill: var(--cg-blue); fill-opacity: 0.05; stroke: var(--cg-blue); stroke-opacity: 0.4; stroke-width: 0.5px; stroke-dasharray: 2 2; vector-effect: non-scaling-stroke; }
+.fp-view .score { fill: none; stroke: var(--cg-blue); stroke-width: var(--lw, 0.3); stroke-linecap: round; stroke-linejoin: round; }
+.fp-view .fill { fill: var(--cg-blue); fill-opacity: 0.55; fill-rule: nonzero; }
+.fp-view .cut { fill: var(--cg-white); stroke: var(--fp-cut); stroke-width: 1px; vector-effect: non-scaling-stroke; }   /* cut through: red on screen */
+.fp-view .cut.outline { fill: none; stroke-width: 1.4px; }
+.fp-view .hit { fill: transparent; stroke: none; cursor: move; }
+.fp-view .hit:hover { fill: var(--cg-blue); fill-opacity: 0.04; }
+.fp-view .selbox { fill: none; stroke: var(--cg-blue); stroke-width: 1.2px; vector-effect: non-scaling-stroke; }
+.fp-view .tag { font-family: var(--cg-font); font-weight: 700; letter-spacing: 0.06em; fill: var(--cg-black); pointer-events: none; }
+.fp-view .tag.on { fill: var(--cg-white); }
+.fp-view .tag.hole { font-weight: 400; fill: #555; }
+.fp-view .tagbox { fill: var(--cg-white); stroke: var(--cg-black); stroke-width: 0.5px; vector-effect: non-scaling-stroke; pointer-events: none; }
+.fp-view .tagbox.on { fill: var(--cg-blue); stroke: var(--cg-blue); }
+.fp-view .tagbox.hole { stroke: #bbb; }
+.fp-view .cellname { font-family: var(--cg-font); font-weight: 700; letter-spacing: 0.08em; fill: var(--cg-blue); fill-opacity: calc(var(--grid-op, 0.35) * 0.9); pointer-events: none; }
+.fp-view .dim, .fp-view .ext, .fp-view .leader { stroke: var(--cg-black); stroke-width: 0.5px; fill: none; vector-effect: non-scaling-stroke; }
+.fp-view .ext { stroke: #777; }
+.fp-view .arrowhead { fill: var(--cg-black); }
+.fp-view .dimtext { font-family: var(--cg-font); font-variant-numeric: tabular-nums; fill: var(--cg-black); paint-order: stroke; stroke: var(--cg-white); stroke-width: 3px; stroke-linejoin: round; pointer-events: none; }
+.fp-view .origin { fill: var(--cg-blue); }
+
+/* snap feedback */
+.fp-view .snapring { fill: var(--cg-blue); fill-opacity: 0.06; stroke: var(--cg-blue); stroke-width: 1.6px; vector-effect: non-scaling-stroke; pointer-events: none; }
+.fp-view .snapring.pulse { animation: fp-pulse 0.45s ease-out; }
+@keyframes fp-pulse { from { stroke-width: 7px; stroke-opacity: 0.25; } to { stroke-width: 1.6px; stroke-opacity: 1; } }
+.fp-view .snapcross { stroke: var(--cg-blue); stroke-width: 1px; vector-effect: non-scaling-stroke; pointer-events: none; }
+.fp-view .snapguide { stroke: var(--cg-blue); stroke-width: 1px; stroke-dasharray: 5 4; vector-effect: non-scaling-stroke; pointer-events: none; }
+.fp-view .snapdot { fill: var(--cg-blue); pointer-events: none; }
+.fp-view .snaptext { font-family: var(--cg-font); font-weight: 700; letter-spacing: 0.06em; fill: var(--cg-white); pointer-events: none; }
+.fp-view .snapbox { fill: var(--cg-blue); pointer-events: none; }
+
+/* the clear sheet on its frame */
+.fp-view.material { background: var(--cg-white); }
+.fp-view.material .sheet { fill: var(--cg-white); fill-opacity: 0.04; }
+.fp-view.material .member { fill: #b4b4b4; stroke: #8a8a8a; }
+.fp-view.material .slot { stroke: #8f8f8f; }
+.fp-view.material .board { fill: #1c1c1c; stroke: #333; stroke-dasharray: none; }
+.fp-view.material .score { stroke: #f2f2f2; }
+.fp-view.material .fill { fill: #f2f2f2; fill-opacity: 0.9; }
+.fp-view.material .cut { fill: #050505; stroke: #9a9a9a; }
+.fp-view.material .cut.outline { fill: none; stroke: var(--cg-black); }
+.fp-view.material .field, .fp-view.material .cell, .fp-view.material .sub, .fp-view.material .base { stroke: var(--cg-white); stroke-opacity: 0.18; }
+.fp-view.material .cellname { fill: var(--cg-white); fill-opacity: 0.35; }
+
+/* the element list */
+.fp-list { position: absolute; left: 16px; top: 40px; width: 250px; max-height: calc(100% - 130px); display: flex; flex-direction: column;
+  background: rgba(255, 255, 255, 0.92); border: var(--cg-rule); font: 400 10px/1.3 var(--cg-font); }
+.fp-list .head { display: flex; justify-content: space-between; padding: 6px 8px; border-bottom: var(--cg-rule);
+  font-weight: 700; font-size: 8px; letter-spacing: 0.14em; text-transform: uppercase; }
+.fp-list .head b { color: var(--cg-blue); }
+.fp-list .rows { overflow: auto; }
+.fp-list .row { display: grid; grid-template-columns: 30px 1fr 44px; gap: 6px; padding: 3px 8px; border-bottom: var(--cg-hair); cursor: pointer; }
+.fp-list .row:hover { background: var(--cg-grey); }
+.fp-list .row b { color: var(--cg-blue); }
+.fp-list .row i { font-style: normal; font-size: 8px; letter-spacing: 0.1em; text-transform: uppercase; color: #777; text-align: right; }
+.fp-list .row.on { background: var(--cg-blue); color: var(--cg-white); }
+.fp-list .row.on b, .fp-list .row.on i { color: var(--cg-white); }
+.fp-list .row.off span { text-decoration: line-through; }
+
+.fp-coord { position: absolute; left: 16px; bottom: 16px; padding: 4px 8px; background: rgba(255, 255, 255, 0.92); border: var(--cg-hair);
+  font: 400 9px/1.2 var(--cg-font); letter-spacing: 0.06em; font-variant-numeric: tabular-nums; pointer-events: none; }
+.fp-coord b { color: var(--cg-blue); }
+.cg-stage .cg-warn { left: 282px; max-width: calc(100% - 640px); }
+.fp-list .head { cursor: pointer; }
+.fp-list.shut .rows { display: none; }
+
+/* font picker: the selected text in every face */
+.fp-face { display: block; width: 100%; margin: 0 0 4px; padding: 5px 8px 6px; background: var(--cg-white); border: 1px solid var(--cg-black); text-align: left; cursor: pointer; color: var(--cg-black); font: inherit; }
+.fp-face span { display: block; font-size: 9px; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fp-face svg { display: block; width: 100%; height: 26px; }
+.fp-face:hover { border-color: var(--cg-blue); color: var(--cg-blue); }
+.fp-face.on { background: var(--cg-blue); border-color: var(--cg-blue); color: var(--cg-white); }
+
+/* drawn over the parts but never in the way of a drag: selection, ids, dimensions, snap marks */
+.fp-view .fp-sel, .fp-view .fp-ids, .fp-view .fp-dims, .fp-view .fp-snap { pointer-events: none; }
+
+/* PCB faces: the art template underneath, solder mask, copper and drills in Show as › Material */
+.fp-view.pcb .sheet { fill: var(--cg-white); }
+.fp-view.pcb.material .sheet { fill: none; }
+.fp-view .under { pointer-events: none; }
+.fp-view .pad { fill: #c9a54a; }
+.fp-view .drill { fill: var(--cg-white); stroke: #c9a54a; stroke-width: 0.3; }

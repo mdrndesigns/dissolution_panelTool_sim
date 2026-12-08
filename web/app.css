@@ -1,7 +1,8 @@
 /* islesInstitute_dissolution_panelTool — what the page adds to controlgui.css. Same tokens, same rules:
    black, white, one blue; hairlines; no radius, no shadow. */
 html, body { margin: 0; height: 100%; overflow: hidden; }
-.cg-stage canvas.dp-view { display: block; width: 100%; height: 100%; }
+.cg-stage canvas.dp-view { display: block; position: absolute; left: var(--dp-l, 0px); top: var(--dp-t, 0px);
+  width: calc(100% - var(--dp-l, 0px) - var(--dp-r, 0px)); height: calc(100% - var(--dp-t, 0px) - var(--dp-b, 0px)); }   /* a canvas does not stretch between insets */
 .cg-stage .cg-hud, .cg-stage .cg-readout { display: none; }          /* the dock and the Figures window replace them */
 
 /* ---------- control column: jump strip, search, a line of text under each group and control ---------- */
@@ -32,7 +33,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; }
 .dp-miss { display: none !important; }
 
 /* ---------- names on the drawing ---------- */
-.dp-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.dp-labels { position: absolute; left: var(--dp-l, 0); right: var(--dp-r, 0); top: var(--dp-t, 0); bottom: var(--dp-b, 0); pointer-events: none; overflow: hidden; }
 .dp-labels span {
   position: absolute; transform: translate(-50%, -50%); white-space: nowrap;
   font: 700 8px/1 var(--cg-font); letter-spacing: 0.1em; text-transform: uppercase;
@@ -47,7 +48,18 @@ html, body { margin: 0; height: 100%; overflow: hidden; }
 }
 .dp-dock { justify-content: flex-start; }
 .dp-dock > :first-child { margin-left: auto; }   /* right-aligned, and the start stays reachable when the bar overflows */
-.dp-sumbar { position: absolute; left: 0; right: 0; top: 32px; height: 22px; z-index: 5; background: var(--cg-white); border-bottom: var(--cg-hair); font: 400 9px/1 var(--cg-font); letter-spacing: 0.1em; text-transform: uppercase; display: flex; }
+.dp-dock2 { position: absolute; left: 0; right: 0; top: 32px; height: 26px; z-index: 5; display: flex; align-items: stretch; overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
+  background: var(--cg-white); border-bottom: var(--cg-rule); font: 400 9px/1 var(--cg-font); letter-spacing: 0.1em; text-transform: uppercase; }
+.dp-dock2::-webkit-scrollbar { display: none; }
+.dp-dock2 .grp { display: flex; align-items: stretch; border-right: var(--cg-rule); flex: 0 0 auto; }
+.dp-dock2 .grp > span { display: flex; align-items: center; padding: 0 8px 0 10px; font-weight: 700; color: var(--cg-blue); }
+.dp-dock2 button { border: none; border-left: var(--cg-hair); border-radius: 0; background: var(--cg-white); color: var(--cg-black); cursor: pointer;
+  font: 700 8px/1 var(--cg-font); letter-spacing: 0.08em; text-transform: uppercase; padding: 0 8px; white-space: nowrap; }
+.dp-dock2 button i { font-style: normal; font-size: 9px; margin-left: 5px; color: var(--cg-blue); }
+.dp-dock2 button.on { background: var(--cg-black); color: var(--cg-white); } .dp-dock2 button.on i { color: var(--cg-white); }
+.dp-dock2 button.mini { text-decoration: underline; }
+.dp-dock2 button:hover { background: var(--cg-blue); color: var(--cg-white); } .dp-dock2 button:hover i { color: var(--cg-white); }
+.dp-sumbar { position: absolute; left: 0; right: 0; top: 58px; height: 22px; z-index: 5; background: var(--cg-white); border-bottom: var(--cg-hair); font: 400 9px/1 var(--cg-font); letter-spacing: 0.1em; text-transform: uppercase; display: flex; }
 .dp-sumbar .sum { flex: 1 1 auto; min-width: 0; padding: 0 14px; display: flex; align-items: center; gap: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dp-sumbar .sum { padding: 0 14px; align-items: center; gap: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; }
 .dp-sumbar .sum b { color: var(--cg-blue); }
@@ -83,6 +95,44 @@ html, body { margin: 0; height: 100%; overflow: hidden; }
   width: 24px; border: none; border-left: 0.5px solid var(--cg-white); border-radius: 0; background: transparent; color: var(--cg-white);
   font: 700 12px/1 var(--cg-font); cursor: pointer; padding: 0;
 }
+.dp-win-h button.menu, .dp-win-h button.max { font-size: 10px; }
+/* the edges: a zone holds the windows docked to it, which share it; its inner edge is a handle */
+.dp-zone { position: absolute; z-index: 6; display: flex; background: var(--cg-white); }
+.dp-zone.left { left: 0; bottom: 0; flex-direction: column; border-right: var(--cg-rule); }
+.dp-zone.right { right: 0; bottom: 0; flex-direction: column; border-left: var(--cg-rule); }
+.dp-zone.top { flex-direction: row; border-bottom: var(--cg-rule); }
+.dp-zone.bottom { bottom: 0; flex-direction: row; border-top: var(--cg-rule); }
+.dp-zone-h { position: absolute; z-index: 2; background: transparent; }
+.dp-zone.left .dp-zone-h { right: -4px; top: 0; bottom: 0; width: 7px; cursor: ew-resize; }
+.dp-zone.right .dp-zone-h { left: -4px; top: 0; bottom: 0; width: 7px; cursor: ew-resize; }
+.dp-zone.top .dp-zone-h { bottom: -4px; left: 0; right: 0; height: 7px; cursor: ns-resize; }
+.dp-zone.bottom .dp-zone-h { top: -4px; left: 0; right: 0; height: 7px; cursor: ns-resize; }
+.dp-zone-h:hover { background: var(--cg-blue); opacity: 0.5; }
+.dp-win.docked { position: static; min-width: 0; min-height: 24px; width: auto; border: none; background: var(--cg-white); }
+.dp-zone.left .dp-win.docked, .dp-zone.right .dp-win.docked { border-bottom: var(--cg-rule); }
+.dp-zone.top .dp-win.docked, .dp-zone.bottom .dp-win.docked { border-right: var(--cg-rule); }
+.dp-win.docked .dp-win-r { display: none; }
+.dp-win.docked .dp-win-h { cursor: grab; }
+.dp-win.max .dp-win-r { display: none; }
+.dp-win.max { background: var(--cg-white); }
+/* the tray: minimized floating windows, as title bars along the bottom of the view */
+.dp-tray { position: absolute; left: 0; right: 0; bottom: 0; z-index: 6; display: flex; flex-wrap: wrap; gap: 2px; padding: 2px; background: var(--cg-white); border-top: var(--cg-rule); }
+.dp-win.tray { position: static; min-width: 0; width: auto; flex: 0 0 auto; border: var(--cg-hair); }
+.dp-win.tray .dp-win-r, .dp-win.tray .dp-win-b { display: none; }
+/* the edge a dragged window will dock to */
+.dp-band { position: absolute; z-index: 9; display: none; background: var(--cg-blue); opacity: 0.18; pointer-events: none; }
+.dp-band.on { display: block; }
+.dp-ghost { position: absolute; z-index: 41; border: 1px dashed var(--cg-blue); background: var(--cg-white); opacity: 0.8; pointer-events: none; }
+.dp-band.left { left: 0; top: 80px; bottom: 0; width: 25%; } .dp-band.right { right: 0; top: 80px; bottom: 0; width: 25%; }
+.dp-band.top { left: 0; right: 0; top: 80px; height: 30%; } .dp-band.bottom { left: 0; right: 0; bottom: 0; height: 30%; }
+/* the menu on a title bar */
+.dp-menu { position: absolute; z-index: 40; width: 160px; background: var(--cg-white); border: var(--cg-rule); display: flex; flex-direction: column; }
+.dp-menu button { border: none; border-bottom: var(--cg-hair); border-radius: 0; background: var(--cg-white); color: var(--cg-black); text-align: left; cursor: pointer;
+  font: 700 8px/1 var(--cg-font); letter-spacing: 0.1em; text-transform: uppercase; padding: 7px 10px; }
+.dp-menu button:last-child { border-bottom: none; }
+.dp-menu button.sep { border-top: var(--cg-rule); }
+.dp-menu button.on { color: var(--cg-blue); }
+.dp-menu button:hover { background: var(--cg-blue); color: var(--cg-white); }
 .dp-win-h button:hover { background: var(--cg-blue); }
 .dp-win-b { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 8px 10px 12px; }
 .dp-win-b.flush { padding: 0; display: flex; flex-direction: column; overflow: hidden; }
@@ -236,3 +286,6 @@ canvas.dp-plot { display: block; width: 100%; height: 40px; border: var(--cg-hai
 
 /* the Simulation window: one canvas that fills the window */
 .dp-simcv { flex: 1 1 auto; min-height: 0; width: 100%; display: block; cursor: pointer; }
+/* the Faceplate window: the faceplate tool's own page fills the window */
+.dp-face { flex: 1 1 auto; min-height: 0; width: 100%; border: none; display: block; background: var(--cg-white); }
+.dp-win-b.flush .dp-face { height: 100%; }

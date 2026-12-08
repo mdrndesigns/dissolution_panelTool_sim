@@ -8,6 +8,7 @@ V0.1 was built in one pass on 1 Dec 2026; this file is the handover.
     python3 server.py --no-open          # http://localhost:8151
     python3 -m unittest discover tests   # must stay green; the Record tests pin the figures on record
     node --check web/app.js
+    node tests/faceplate.mjs             # the faceplate tool (web/faceplate), also run by tests/test_faceplate.py
 
 ## Architecture
 
@@ -19,6 +20,12 @@ V0.1 was built in one pass on 1 Dec 2026; this file is the handover.
   of 7 Dec 2026), the rail and bank currents and the copper necks (`catalog.NECKS`, IPC-2221). `build()` takes its panel's loop
   from `sim.system(P)` (cached on `sim.config`), `installation()['system']` carries all of it, and `web/simwin.js` draws it in
   window S. The `sim_*` keys change the build; a test holds that `build()['sim']` and the system agree.
+- `web/faceplate/` is the faceplate tool (merged from `islesInstitute_dissolution_faceplateTool` on 8 Dec 2026): its own page in an
+  iframe in window L, ES modules, `build.js` owns its numbers, shares `../controlgui.js`. The page posts the engine's answer
+  to it (`dp-panel`) after every build; `js/panel.js` (`fromPanel`, `mergePanel`, `tilesFromPreview`) places the sheet, the
+  frame screws (`design.screws`), the tiles and the mounts (`output`) from it and keeps what the designer added; it posts
+  back the face (`fp-face`: cuts it adds, scoring, fills) and `drawFace()` draws that on the sheet. It fetches only beside
+  its own page (`fonts/`, `pcbs/`, `logos/` with `index.json` lists, `data/` snapshots), so it runs on a static site.
 - `web/app.js` only draws and plays what `/preview.json` returns. Do not compute a length, a current or a level in JS.
   Display keys (`engine.DISPLAY`) change the drawing and never the build; a test holds that.
 - Panel frame: origin lower left seen from the front, x right, y up, z out of the face (0 = front face). The scene
@@ -64,7 +71,10 @@ V0.1 was built in one pass on 1 Dec 2026; this file is the handover.
 - The engine also owns the words: `hint` on every schema item, `engine.GROUPS`, the notes of `figures`, `tables`,
   `sim.rows`, `sim.notes` and `flow` (power path, signal path, what the model leaves out). Write them in Simplified
   Technical English (ASD-STE100): short, active, one meaning for each word. A test holds that every control has a hint.
-- `web/windows.js` is the window manager of the stage (move, resize, minimize, close, layouts, kept in localStorage).
+- `web/windows.js` is the window manager of the stage: a window floats or docks to an edge zone (left, right, top, bottom;
+  drag to an edge, or the ▦ menu), minimizes (docked: folds in its zone; floating: the tray), maximizes; `arrange()` takes
+  `{ id: { dock, size, min } | { x, y, w, h } | { max } }`; it sets `--dp-l/r/t/b` on the stage and the canvas keeps the
+  middle. Kept in localStorage (`dispanel.windows.v4`). The window buttons sit on the second row in 5 groups (`GROUPS`).
   `web/app.js` fills six windows: Loop, Power + signal, Figures, Tables, Warnings, Key. Names on the drawing are
   placed by priority and one never covers another.
 - `controlgui.js` / `controlgui.css` are copied unmodified. Page additions live in `web/app.css`. Overlays on the

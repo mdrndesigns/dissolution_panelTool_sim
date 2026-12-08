@@ -140,7 +140,7 @@ const M = {
   clip: new THREE.MeshStandardMaterial({ color: WHITE, roughness: 0.6, side: THREE.DoubleSide }),
   cover: new THREE.MeshStandardMaterial({ color: 0xcccccc, roughness: 0.8, transparent: true, opacity: 0.55, depthWrite: false }),
 };
-const LAYERS = { acts: -1, sheet: 0, tiles: 1, wires: 1.6, frame: 2.4 };
+const LAYERS = { acts: -1, sheet: 0, face: 0, tiles: 1, wires: 1.6, frame: 2.4 };   // face: what window F adds to the sheet
 const G = Object.fromEntries(Object.keys(LAYERS).map(k => { const g = new THREE.Group(); g.name = k; scene.add(g); return [k, g]; }));
 
 let R = null;                 // the engine's last answer
@@ -233,7 +233,7 @@ function drawPanel(D, sim, g, cur, inPatched) {
   }
   g.sheet.add(lines(ring, M.edge));
   const sc = [];
-  for (const line of D.score) for (let i = 0; i + 1 < line.length; i++) sc.push(X(line[i][0]), -0.05, Z(line[i][1]), X(line[i + 1][0]), -0.05, Z(line[i + 1][1]));
+  if (!(cur && faceFits(D))) for (const line of D.score) for (let i = 0; i + 1 < line.length; i++) sc.push(X(line[i][0]), -0.05, Z(line[i][1]), X(line[i + 1][0]), -0.05, Z(line[i + 1][1]));
   g.sheet.add(lines(sc, M.score));
   if (cur) {
     const [fx0, fy0, fx1, fy1] = p.field;
@@ -344,8 +344,9 @@ function draw() {
   const inPatched = id => !!(I && I.cables.some(c => c.b && c.b.ref === `${id}.IN1`));
   const cur = `${R.id} ${R.face}`;
 
-  /* the panel being edited */
+  /* the panel being edited, and what window F adds to its sheet */
   drawPanel(R, R.sim, G, true, inPatched(cur));
+  drawFace();
   detail = false; label(G.sheet, X(R.panel.side === 'left' ? W - 60 : 60), 0, Z(H) + 14, `${cur} · front · this panel`, 'labels', 0); detail = true;
 
   /* the other panels: B of this container (Container), all of them (Installation). B is panel A turned to face the rear */
@@ -520,7 +521,7 @@ function layout() {
 const fitBox = new THREE.Box3(), fitC = new THREE.Vector3(), fitS = new THREE.Vector3();
 function frustum() {
   if (!R) return;
-  const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return;
+  const w = renderer.domElement.clientWidth, h = renderer.domElement.clientHeight; if (!w || !h) return;
   renderer.setSize(w, h, false);
   const e = spread(), asp = w / h, scope = gui.state.scope;
   let half = Math.max(R.panel.w, R.panel.h) * 1.0 + e * 1.1;
@@ -539,55 +540,60 @@ function frustum() {
   }
   controls.update(); labelsDirty = true;
 }
-new ResizeObserver(frustum).observe(stage);
+new ResizeObserver(frustum).observe(renderer.domElement);
 
 /* ------------------------------------------------------------------------------------------ dock + windows */
-const dock = el('div', 'dp-dock'), dockSum = el('div', 'sum'), dockWins = el('div', 'wins'), dockLay = el('div', 'lay');
+const dock = el('div', 'dp-dock'), dockSum = el('div', 'sum'), dockWins = el('div', 'dp-dock2'), dockLay = el('div', 'lay');
 const dockScope = el('div', 'lay');
 dockScope.append(el('span', null, 'Show'));
+/* the windows, grouped by what they are for. Each group is a labelled block on the second row */
+const GROUPS = { play: 'Play', electric: 'Electrics', sheet: 'Sheet', plan: 'Plan', check: 'Check' };
+const grp = Object.fromEntries(Object.entries(GROUPS).map(([k, name]) => { const g = el('div', 'grp'); g.dataset.g = k; g.append(el('span', null, name)); dockWins.append(g); return [k, g]; }));
 const scopeBtns = [['panel', 'Panel', 'Close view of this panel (key Q)'], ['unit', 'Container', 'The full 800 mm container with both panels (key W)'], ['all', 'Installation', 'The 5 containers on their legs (key E)']]
   .map(([v, name, tip]) => { const b = btn(name, tip, () => gui.set('scope', v)); b.dataset.v = v; dockScope.append(b); return b; });
 function paintScope() { scopeBtns.forEach(b => b.classList.toggle('on', b.dataset.v === gui.state.scope)); }
-dock.append(dockScope, dockWins, dockLay); stage.append(dock);
+dock.append(dockScope, dockLay); stage.append(dock, dockWins);
 const sumBar = el('div', 'dp-sumbar'); sumBar.append(dockSum); stage.append(sumBar);
-const wm = new DPWindows({ stage, dock: dockWins, top: 54, store: 'dispanel.windows.v3' });
+const wm = new DPWindows({ stage, dock: dockWins, top: 80, store: 'dispanel.windows.v4' });
 const win = {
-  loop: wm.add({ id: 'loop', title: 'Loop · simulation', key: '1' }),
-  flow: wm.add({ id: 'flow', title: 'Power + signal · how it works', key: '2' }),
-  fig: wm.add({ id: 'fig', title: 'Figures · calculated values', key: '3' }),
-  tab: wm.add({ id: 'tab', title: 'Tables', key: '4' }),
-  warn: wm.add({ id: 'warn', title: 'Warnings', key: '5' }),
-  key: wm.add({ id: 'key', title: 'Key · what means what', key: '6' }),
-  wire: wm.add({ id: 'wire', title: 'Wiring · checks', key: '7' }),
-  route: wm.add({ id: 'route', title: 'Cabling · patch routes', key: '8' }),
-  brief: wm.add({ id: 'brief', title: 'Brief · build plan', key: '9' }),
-  sim: wm.add({ id: 'sim', title: 'Simulation · the 10 panels', key: 's' }),
+  loop: wm.add({ id: 'loop', title: 'Loop · simulation', key: '1', dock: grp.play, tip: 'What this panel does in its 12 s loop: play, step, the values at this instant' }),
+  sim: wm.add({ id: 'sim', title: 'Simulation · the 10 panels', key: 's', dock: grp.play, tip: 'The 10 panels playing together, the selected one in detail' }),
+  flow: wm.add({ id: 'flow', title: 'Power + signal · how it works', key: '2', dock: grp.electric, tip: 'The path of the power and of the signal, with live values' }),
+  wire: wm.add({ id: 'wire', title: 'Wiring · checks', key: '7', dock: grp.electric, tip: 'The checks of the installation and of this panel' }),
+  route: wm.add({ id: 'route', title: 'Cabling · patch routes', key: '8', dock: grp.electric, tip: 'The 4 patch-cable routes side by side' }),
+  face: wm.add({ id: 'face', title: 'Faceplate · cuts + engraving', key: 'l', dock: grp.sheet, tip: 'The faceplate tool: what is cut and engraved on this sheet' }),
+  tab: wm.add({ id: 'tab', title: 'Tables', key: '4', dock: grp.sheet, tip: 'Power, channels, wires, frame, holes, parts, cables, the order list' }),
+  brief: wm.add({ id: 'brief', title: 'Brief · build plan', key: '9', dock: grp.plan, tip: 'Decisions, budget, calendar, risks' }),
+  fig: wm.add({ id: 'fig', title: 'Figures · calculated values', key: '3', dock: grp.plan, tip: 'Every calculated value with its meaning' }),
+  warn: wm.add({ id: 'warn', title: 'Warnings', key: '5', dock: grp.check, tip: 'What to read before you cut or order' }),
+  key: wm.add({ id: 'key', title: 'Key · what means what', key: '6', dock: grp.check, tip: 'Colours, IDs, words, mouse and keys' }),
 };
-/* named arrangements, made for the stage size at the time of the click */
+/* named arrangements on the edges of the stage: left, right, top, bottom, and the view in the middle. A window not named
+   closes. size: the width of a side edge or the height of the top or bottom edge, for the stage size at the click. */
+const L = 'left', Rt = 'right', T = 'top', B = 'bottom';
 const LAYOUTS = {
-  Build: { tip: 'Loop and power + signal open. Figures, tables, warnings and key as minimized bars', tab: 'power', f: (W, H) => ({
-    loop: { x: 10, y: 64, w: 310, h: H - 74 }, flow: { x: W - 350, y: 64, w: 340, h: H - 74 },
-    fig: { x: 330, y: 64, w: 330, min: true }, tab: { x: 330, y: 92, w: 440, h: 240, min: true },
-    warn: { x: 330, y: 120, w: 420, h: 120, min: true }, key: { x: 330, y: 148, w: 330, min: true }, wire: { x: 330, y: 176, w: 360, h: 420, min: true } }) },
-  Power: { tip: 'Power + signal with the power table', tab: 'power', f: (W, H) => ({
-    flow: { x: 10, y: 64, w: 380, h: H - 74 }, loop: { x: W - 340, y: 64, w: 330 }, tab: { x: 400, y: H - 232, w: Math.max(300, W - 760), h: 222 } }) },
-  Sheet: { tip: 'Figures, hole table and warnings for the laser work', tab: 'holes', f: (W, H) => ({
-    fig: { x: W - 350, y: 64, w: 340 }, tab: { x: 10, y: 64, w: 380, h: H - 170 }, warn: { x: 10, y: H - 116, w: Math.max(300, W - 380), h: 106 } }) },
-  Cabling: { tip: 'The 4 patch routes side by side, with the installation and the cable table', tab: 'cables', f: (W, H) => ({
-    route: { x: 10, y: 64, w: 400, h: H - 74 }, tab: { x: W - 560, y: H - 272, w: 550, h: 262 } }), scope: 'all' },
-  Wiring: { tip: 'The wiring checks and the cable table, beside the installation', tab: 'cables', f: (W, H) => ({
-    wire: { x: 10, y: 64, w: 360, h: H - 74 }, tab: { x: W - 560, y: H - 272, w: 550, h: 262 } }) },
-  Brief: { tip: 'The build plan of the brief: decisions, budget, order list, calendar, risks', tab: 'order', scope: 'all', f: (W, H) => ({
-    brief: { x: 10, y: 64, w: 420, h: H - 74 }, tab: { x: W - 640, y: H - 300, w: 630, h: 290 } }) },
+  Build: { tip: 'Loop on the left, power + signal on the right; figures, tables, warnings and key folded along the bottom', tab: 'power', f: () => ({
+    loop: { dock: L, size: 320 }, flow: { dock: Rt, size: 350 }, fig: { dock: B, min: true }, tab: { dock: B, min: true }, warn: { dock: B, min: true }, key: { dock: B, min: true } }) },
+  Power: { tip: 'Power + signal on the left, the loop on the right, the power table along the bottom', tab: 'power', f: (W, H) => ({
+    flow: { dock: L, size: 380 }, loop: { dock: Rt, size: 330 }, tab: { dock: B, size: Math.max(200, H * 0.3) } }) },
+  Sheet: { tip: 'The hole table on the left, the figures on the right, the warnings along the bottom: the laser work', tab: 'holes', f: (W, H) => ({
+    tab: { dock: L, size: 400 }, fig: { dock: Rt, size: 340 }, warn: { dock: B, size: 120 } }) },
+  Cabling: { tip: 'The 4 patch routes on the left, the installation in the middle, the cable table along the bottom', tab: 'cables', scope: 'all', f: (W, H) => ({
+    route: { dock: L, size: 400 }, tab: { dock: B, size: Math.max(220, H * 0.32) } }) },
+  Wiring: { tip: 'The wiring checks on the left, the cable table along the bottom, the installation in the middle', tab: 'cables', f: (W, H) => ({
+    wire: { dock: L, size: 380 }, tab: { dock: B, size: Math.max(220, H * 0.32) } }) },
+  Brief: { tip: 'The build plan on the left, the order list along the bottom, the installation in the middle', tab: 'order', scope: 'all', f: (W, H) => ({
+    brief: { dock: L, size: 430 }, tab: { dock: B, size: Math.max(240, H * 0.36) } }) },
   Outputs: { tip: 'The whole installation from the front, every window closed: the 5 output types on their containers, 9 on each panel', scope: 'all', view: 'front', f: () => ({}) },
-  Sim: { tip: 'The system simulation: the 10 panels playing, and the selected panel in detail. The loop and the warnings beside it', tab: 'power', f: (W, H) => ({
-    sim: { x: 10, y: 64, w: Math.max(760, W - 370), h: H - 74 }, loop: { x: W - 350, y: 64, w: 340, h: H - 250 }, warn: { x: W - 350, y: H - 176, w: 340, h: 166 } }) },
-  Clear: { tip: 'Close all the windows', f: () => ({}) },
+  Sim: { tip: 'The 10 panels playing along the bottom, the loop and the warnings on the right, this panel in the middle', tab: 'power', f: (W, H) => ({
+    sim: { dock: B, size: Math.max(420, H * 0.55) }, loop: { dock: Rt, size: 340 }, warn: { dock: Rt } }) },
+  Face: { tip: 'The faceplate tool over the whole view: what is cut through this sheet and what is engraved on it', f: () => ({ face: { max: true } }) },
+  Clear: { tip: 'Close all the windows: the view alone', f: () => ({}) },
 };
 let tab = 'power';
-function applyLayout(name) { const L = LAYOUTS[name]; if (L.tab) tab = L.tab; if (L.scope) gui.set('scope', L.scope); if (L.view) gui.set('view', L.view); wm.arrange(L.f(stage.clientWidth, stage.clientHeight)); if (R) tables(); }
+function applyLayout(name) { const Ly = LAYOUTS[name]; if (Ly.tab) tab = Ly.tab; if (Ly.scope) gui.set('scope', Ly.scope); if (Ly.view) gui.set('view', Ly.view); wm.arrange(Ly.f(stage.clientWidth, stage.clientHeight)); if (R) tables(); }
 dockLay.append(el('span', null, 'Layout'));
-for (const [name, L] of Object.entries(LAYOUTS)) dockLay.append(btn(name, L.tip, () => applyLayout(name)));
+for (const [name, Ly] of Object.entries(LAYOUTS)) dockLay.append(btn(name, Ly.tip, () => applyLayout(name)));
 dockLay.append(btn('Controls', 'Show or hide the control column (key C)', () => gui.togglePanel()));
 if (!wm.hasSaved()) applyLayout('Build');
 
@@ -595,6 +601,42 @@ if (!wm.hasSaved()) applyLayout('Build');
 win.sim.body.classList.add('flush');
 const simView = createSim({ body: win.sim.body, onSelect: k => { if (gui.state.sim_sel !== k) { gui.set('sim_sel', k); gui.commit(); } } });
 const allWarnings = () => (R ? R.warnings : []).concat(I && I.system ? I.system.warnings : []);
+
+/* --- L Faceplate: the faceplate tool (web/faceplate, its own page) in a window. After every build this page posts the
+   engine's answer to it; after every rebuild it posts back the face it made, and the 3D view draws that on this panel's
+   sheet in place of the engine's own scored names. The engine stays the owner of the sheet, the screws, the tiles and the
+   outputs; the faceplate tool owns the rest of the face and writes the laser file. */
+win.face.body.classList.add('flush');
+const faceFrame = el('iframe', 'dp-face'); faceFrame.title = 'Faceplate tool'; win.face.body.append(faceFrame);
+let FACE = null, faceReady = false;
+const loadFace = () => { if (!faceFrame.src && wm.isOpen('face')) faceFrame.src = 'faceplate/'; };
+wm.onChange(loadFace); loadFace();
+function postPanel() { if (faceReady && R && faceFrame.contentWindow) faceFrame.contentWindow.postMessage({ type: 'dp-panel', preview: R }, '*'); }
+const faceFits = D => !!(FACE && D === R && FACE.sheet.w === D.panel.w && FACE.sheet.h === D.panel.h);
+window.addEventListener('message', ev => {
+  if (ev.source !== faceFrame.contentWindow) return;
+  const d = ev.data || {};
+  if (d.type === 'fp-ready') { faceReady = true; postPanel(); }
+  if (d.type === 'fp-face' && d.face) {
+    const first = !FACE || FACE.sheet.w !== d.face.sheet.w || FACE.sheet.h !== d.face.sheet.h;
+    FACE = d.face;
+    win.face.status.textContent = `${FACE.holes} holes · ${FACE.warnings} warning${FACE.warnings === 1 ? '' : 's'}`;
+    win.face.status.classList.toggle('hot', FACE.warnings > 0);
+    if (R) { if (first) draw(); else drawFace(); }
+  }
+});
+/* the face on this panel's sheet: its cuts as edges, its scoring and fills as scored lines, a hair in front of the face */
+function drawFace() {
+  clear(G.face);
+  if (!R || !faceFits(R)) return;
+  const W = R.panel.w, H = R.panel.h, X = x => x - W / 2, Z = y => y - H / 2, cut = [], sc = [];
+  const seg = (arr, p) => { for (let i = 0; i + 1 < p.length; i++) arr.push(X(p[i][0]), -0.06, Z(p[i][1]), X(p[i + 1][0]), -0.06, Z(p[i + 1][1])); };
+  for (const p of FACE.cut) seg(cut, p);
+  for (const p of FACE.score) seg(sc, p);
+  for (const p of FACE.fill) seg(sc, p);
+  if (cut.length) G.face.add(lines(cut, M.edge));
+  if (sc.length) G.face.add(lines(sc, M.score));
+}
 
 /* --- 1 Loop: what the simulation does at this instant, and in the full loop */
 win.loop.body.innerHTML = `
@@ -746,9 +788,17 @@ win.key.body.innerHTML = `
   <dt>Peak</dt><dd>The worst instant.</dd><dt>Show</dt><dd>The mean in one loop.</dd></dl>
   <div class="dp-sec">Mouse and keys</div>
   <dl class="dp-key ids"><dt>Drag</dt><dd>Turn the view.</dd><dt>Wheel</dt><dd>Zoom.</dd><dt>Right drag</dt><dd>Move the view.</dd>
-  <dt>1 to 9, S</dt><dd>Show or hide a window.</dd><dt>0</dt><dd>Hide all the windows. Press again to show them.</dd>
+  <dt>1 to 9, S, L</dt><dd>Show or hide a window.</dd><dt>0</dt><dd>Hide all the windows. Press again to show them.</dd>
   <dt>Space</dt><dd>Play or stop the loop.</dd><dt>← →</dt><dd>1 frame back or forward.</dd><dt>F B D</dt><dd>Front, back and 3D view.</dd><dt>Q W E</dt><dd>Show the panel, the container, the installation.</dd>
-  <dt>C</dt><dd>Show or hide the control column.</dd><dt>Title bar</dt><dd>Drag to move a window. Double-click to minimize it.</dd><dt>Corner</dt><dd>Drag the lower right corner to change the size.</dd></dl>`;
+  <dt>C</dt><dd>Show or hide the control column.</dd></dl>
+  <div class="dp-sec">Windows</div>
+  <dl class="dp-key ids"><dt>Second row</dt><dd>One button for each window, in 5 groups: Play, Electrics, Sheet, Plan, Check. A mark on the button says where the window is: ◧ left, ◨ right, ⬒ top, ⬓ bottom, ▢ maximized; underlined = minimized.</dd>
+  <dt>Title bar</dt><dd>Drag to move a window. Drop it near an edge of the stage to dock it there. Drag a docked window away to float it. Double-click minimizes.</dd>
+  <dt>▦</dt><dd>Floating, dock left, right, top or bottom, maximize, minimize, close.</dd><dt>▢</dt><dd>Maximize over the view. Press again to restore.</dd>
+  <dt>—</dt><dd>Minimize: a docked window folds to its title bar; a floating one goes to the tray along the bottom. Click it to bring it back.</dd>
+  <dt>×</dt><dd>Close. The button on the second row, or the key, opens it again.</dd>
+  <dt>Edge</dt><dd>Drag the inner edge of a docked group to change its size. The drawing keeps the space in the middle.</dd>
+  <dt>Corner</dt><dd>Drag the lower right corner of a floating window to change its size.</dd><dt>Layout</dt><dd>Build, Power, Sheet, Cabling, Wiring, Brief, Outputs, Sim, Face, Clear: arrangements on the edges for one kind of work. The page keeps what you change.</dd></dl>`;
 
 const $ = id => document.getElementById(id);
 let meter = [], chain = [], cells = [];
@@ -834,7 +884,7 @@ function apply(now) {
 /* names: each one is shown only if its View toggle is on and no name with more priority is already there */
 const pv = new THREE.Vector3();
 function placeLabels() {
-  const w = stage.clientWidth, h = stage.clientHeight, placed = [];
+  const w = renderer.domElement.clientWidth, h = renderer.domElement.clientHeight, placed = [];
   for (const l of labels) {
     let on = !!gui.state[l.set] && l.group.visible && !(l.detail && gui.state.scope === 'all');
     if (on) {
@@ -921,7 +971,7 @@ async function rebuild() {
     if (!res.ok) { gui.error('Not built: ' + j.errors.join(' · ') + ' The drawing shows the last good panel.'); return; }
     lastQ = q; R = j; I = ri.ok ? ji : null; window.DISPANEL_RESULT = j; window.DISPANEL_INSTALLATION = I; gui.error('');
     frameNo = Math.min(frameNo, R.sim.frames - 1); shown = -1;
-    gui.warn(allWarnings()); draw();
+    gui.warn(allWarnings()); draw(); postPanel();
     const nm = document.querySelector('.cg-foot input.name'); if (nm && /^P-U\d$|^panel$/.test(nm.value)) nm.value = R.id;
   } catch (e) { if (e.name !== 'AbortError') gui.error('The engine did not answer: ' + e.message); }
   finally { gui.busy(false); }
