@@ -626,7 +626,7 @@ win.wire.body.innerHTML = `
   <li>Panel A XT30 THRU → 1 cable along the floor deck → panel B XT30 IN. B's XT30 THRU is spare: the end of the chain.</li>
   <li><b>Strips</b>: each panel's DRIVE STRIP terminal feeds its own strip (A the top, B the bottom): 5 V, LED_D1 data, GND.</li>
   <li><b>Bus</b>: Cat5e from RJ45 THRU to the next RJ45 IN, CORE to CORE, U1-A → U1-B → U2-A … U5-B, terminated at both ends.</li>
-  <li><b>Patch</b>: OUT1 of one panel → IN1 of the next, as the patch plan says. The cable is blue, brighter when its reading is high.</li></ol>
+  <li><b>Patch</b>: OUT1 of one panel → IN1 of the next, as the patch plan says. The cable has the live colour, brighter when its reading is high.</li></ol>
   <p class="dp-p">Spare = a jack with no cable. No cable is needed there. Tables → cables and jacks list each one.</p>`;
 function checkRows(host, list) {
   host.innerHTML = '';
@@ -726,7 +726,7 @@ win.key.body.innerHTML = `
   <dl class="dp-key"><dt>${swatch('#000')}</dt><dd><b>Power</b>: the 12 V in and the 5 V wires.</dd>
   <dt>${swatch('#00f')}</dt><dd><b>Ribbon</b>: the 26-pin ribbon between CORE and DRIVE (logic only).</dd>
   <dt>${swatch('#000', 'stroke-dasharray="5 3"')}</dt><dd><b>Control</b>: from the knobs and switches to the BR tile.</dd>
-  <dt>${swatch('#000', 'stroke-opacity="0.35"')}</dt><dd><b>Drive</b>: to one output. It becomes blue when the output is on.</dd>
+  <dt>${swatch('#000', 'stroke-opacity="0.35"')}</dt><dd><b>Drive</b>: to one output. It takes the live colour when the output is on.</dd>
   <dt>${swatch('#000', 'stroke-dasharray="10 3"')}</dt><dd><b>Tube</b>: scent from the reservoir to a tube in the sheet.</dd></dl>
   <div class="dp-sec">Cables between the panels (thick)</div>
   <dl class="dp-key"><dt>${swatch('#000', 'stroke-width="5"')}</dt><dd><b>12 V power</b>: the supply to panel A (XT30 IN), panel A (XT30 THRU) to panel B. Also mains.</dd>
@@ -795,10 +795,11 @@ function plot(cv, series, top, marks) {
   if (cv.width !== w * dpr) { cv.width = w * dpr; cv.height = h * dpr; }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
   const n = series.length, px = i => 6 + i * (w - 12) / (n - 1), py = v => h - 5 - v / top * (h - 10);
-  ctx.lineWidth = 0.5; ctx.strokeStyle = '#000'; ctx.setLineDash([3, 3]);
+  const cs = getComputedStyle(document.documentElement), ink = cs.getPropertyValue('--cg-black').trim() || '#000', sig = cs.getPropertyValue('--cg-blue').trim() || '#00f';
+  ctx.lineWidth = 0.5; ctx.strokeStyle = ink; ctx.setLineDash([3, 3]);
   for (const m of marks) { ctx.beginPath(); ctx.moveTo(6, py(m)); ctx.lineTo(w - 6, py(m)); ctx.stroke(); }
   ctx.setLineDash([]); ctx.lineWidth = 1; ctx.beginPath(); series.forEach((v, i) => i ? ctx.lineTo(px(i), py(v)) : ctx.moveTo(px(i), py(v))); ctx.stroke();
-  ctx.strokeStyle = '#00f'; ctx.beginPath(); ctx.moveTo(px(frameNo), 2); ctx.lineTo(px(frameNo), h - 2); ctx.stroke();
+  ctx.strokeStyle = sig; ctx.beginPath(); ctx.moveTo(px(frameNo), 2); ctx.lineTo(px(frameNo), h - 2); ctx.stroke();
 }
 function frame() {
   const s = R.sim, f = frameNo, row = s.acts[f];
@@ -807,7 +808,7 @@ function frame() {
     fillEl.style.width = Math.min(100, v / r.max * 100).toFixed(0) + '%'; val.textContent = v.toFixed(2) + (r.unit ? ' ' + r.unit : '');
   }
   for (const { st, v } of chain) v.textContent = s[st.live][f].toFixed(2) + (st.unit ? ' ' + st.unit : '');
-  cells.forEach(({ c, v }, i) => { const lv = row[i]; c.style.background = `rgba(0,0,255,${(lv / 100).toFixed(2)})`; c.classList.toggle('on', lv > 55); v.textContent = lv; });
+  cells.forEach(({ c, v }, i) => { const lv = row[i]; c.style.background = `color-mix(in srgb, var(--cg-blue) ${Math.round(lv)}%, transparent)`; c.classList.toggle('on', lv > 55); v.textContent = lv; });
   $('l-pos').textContent = `frame ${String(f + 1).padStart(3, '0')} of ${s.frames} · ${(f / s.fps).toFixed(1)} s`;
   $('l-scrub').value = f;
   plot($('l-pd'), s.drive, 1.05, [1]);
@@ -828,7 +829,7 @@ function apply(now) {
   live.outs.forEach(o => o.m.color.copy(cWhite).lerp(cBlue, o.sim.own[f]));            // OUT carries the reading of its container
   live.status.forEach(o => o.m.color.copy(cWhite).lerp(cBlue, f % 10 < 5 ? 1 : 0.2));  // the status pixel blinks with the heartbeat
   live.ins.forEach(o => o.m.color.copy(cWhite).lerp(cBlue, o.patched ? 0.9 : 0));
-  for (const c of live.cables) { const v = I && I.sims[c.src] ? I.sims[c.src].own[f] : 1; c.mat.color.setRGB(0.75 * (1 - v), 0.75 * (1 - v), 1); }
+  for (const c of live.cables) { const v = I && I.sims[c.src] ? I.sims[c.src].own[f] : 1; c.mat.color.lerpColors(cBlue, cWhite, 0.75 * (1 - v)); }
 }
 /* names: each one is shown only if its View toggle is on and no name with more priority is already there */
 const pv = new THREE.Vector3();
