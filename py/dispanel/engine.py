@@ -1354,7 +1354,7 @@ def build(q, face="A"):
     notes = dict(
         rule=FA["rule"], formula=formula,
         passes=f"Knob RATE {P['rate']:g} % plays the reading {k} × in one loop of {FRAMES / FPS:g} s ({FRAMES} frames).",
-        plot=f"Black line = current on the 5 V rail. Dashes = the capped peak, {pk:.2f} A. Blue line = this instant.",
+        plot=f"Line = current on the 5 V rail. Dashes = the capped peak, {pk:.2f} A. Upright line = this instant.",
     )
     good = sum(c["ok"] for c in checks)
     figures.append(["Panel checks", f"{good} of {len(checks)}", "hot" if good == len(checks) else "warn",

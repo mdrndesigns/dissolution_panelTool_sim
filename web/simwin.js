@@ -3,7 +3,15 @@
    their outputs, the patch cables, the 12 V trunk, and the selected panel's CORE jacks, DRIVE rails, channels and copper.
    It computes no number: every value drawn is a figure of the engine at the frame the page plays.
    Ported from islesInstitute_dissolution_simTool/web/view.js on 8 Dec 2026. */
-const BLUE = '#0000FF', BLACK = '#000', WHITE = '#fff';
+// Colours and type come from the page's style tokens, read at every draw, so a stylesheet loaded after controlgui.css
+// can re-dress this window (the internal site does, with its isles.css). Own tokens first, then controlGUI's.
+let BLUE = '#0000FF', BLACK = '#000', WHITE = '#fff', FONT = 'Helvetica, Arial, sans-serif', CAPS = true;
+function theme() {
+  const cs = getComputedStyle(document.documentElement), v = (n, d) => cs.getPropertyValue(n).trim() || d;
+  BLUE = v('--sim-signal', v('--cg-blue', '#0000FF')); BLACK = v('--sim-ink', v('--cg-black', '#000')); WHITE = v('--sim-ground', v('--cg-white', '#fff'));
+  FONT = v('--sim-font', v('--cg-font', 'Helvetica, Arial, sans-serif')); CAPS = v('--sim-caps', '1') !== '0';
+}
+const cap = s => CAPS ? s.toUpperCase() : s.charAt(0).toUpperCase() + s.slice(1);
 const OUTS = ['reading', 'drive', 'clock ramp', 'activity', 'gate'], INS = ['data to blend (MIX)', 'adds to LEVEL', 'adds to RATE', 'shifts the pattern', 'gate: rests outputs'];
 const PLAN = { none: 'no cables', ring_a: 'ring, OUT1 → IN1 on the front panels', ring_ab: 'ring, OUT1 → IN1, front and rear', pairs: 'A ↔ B in each container' };
 
@@ -15,12 +23,12 @@ export function createSim({ body, onSelect }) {
   new ResizeObserver(() => { size(); if (S && last >= 0) draw(last); else if (S) draw(0); }).observe(body);
   cv.addEventListener('click', ev => { const r = cv.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top; const h = hit.find(b => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h); if (h) onSelect(h.key); });
 
-  const T = (s, x, y, o = {}) => { g.font = (o.b ? '700 ' : '') + (o.s || 10) + 'px Helvetica, Arial, sans-serif'; g.fillStyle = o.c || BLACK; g.textAlign = o.a || 'left'; g.textBaseline = o.base || 'alphabetic'; g.fillText(s, x, y); };
+  const T = (s, x, y, o = {}) => { g.font = (o.b ? '700 ' : '') + (o.s || 10) + 'px ' + FONT; g.fillStyle = o.c || BLACK; g.textAlign = o.a || 'left'; g.textBaseline = o.base || 'alphabetic'; g.fillText(s, x, y); };
   const L = (x0, y0, x1, y1, c = BLACK, w = 1, dash) => { g.strokeStyle = c; g.lineWidth = w; g.setLineDash(dash || []); g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); g.setLineDash([]); };
   const R = (x, y, w, h, c = BLACK, lw = 1) => { g.strokeStyle = c; g.lineWidth = lw; g.strokeRect(x + .5, y + .5, w, h); };
   const F = (x, y, w, h, c = BLUE, a = 1) => { g.globalAlpha = a; g.fillStyle = c; g.fillRect(x, y, w, h); g.globalAlpha = 1; };
   const bar = (x, y, w, h, v, max, marks) => { R(x, y, w, h, BLACK, 0.5); F(x + 1, y + 1, Math.max(0, Math.min(1, v / max)) * (w - 1), h - 1); (marks || []).forEach(m => L(x + m / max * w, y - 2, x + m / max * w, y + h + 3, BLACK, 1)); };
-  const H1 = (s, x, y, w) => { T(s.toUpperCase(), x, y, { s: 8, b: true }); L(x, y + 5, x + w, y + 5, BLACK, 0.5); };
+  const H1 = (s, x, y, w) => { T(cap(s), x, y, { s: 8, b: true }); L(x, y + 5, x + w, y + 5, BLACK, 0.5); };
   const sel = () => S.panels.find(p => p.sel) || S.panels[0];
   const key = p => p.unit + p.face;
 
@@ -78,7 +86,7 @@ export function createSim({ body, onSelect }) {
       const A = pos[src.slice(0, 2)].c, B = pos[dst.slice(0, 2)].c, top = Math.min(A[1], B[1]) - 14 - (o === 4 ? 8 : 0);
       g.setLineDash(o === 4 ? [3, 3] : []); g.beginPath(); g.moveTo(A[0] + 6, A[1]); g.bezierCurveTo(A[0] + 6, top, B[0] - 6, top, B[0] - 6, B[1]); g.stroke(); g.setLineDash([]);
     }
-    T('FACE ' + fc + (fc === 'B' ? ' (REAR)' : ' (FRONT)') + ' · ' + S.board_name.toUpperCase() + ' · PATCH: ' + (PLAN[S.patch] || S.patch) + ' · ' + S.notes.click, x0, y0 + 12, { s: 8, b: true });
+    T(cap('face ' + fc + (fc === 'B' ? ' (rear)' : ' (front)') + ' · ' + S.board_name.toLowerCase() + ' · patch: ') + (PLAN[S.patch] || S.patch) + ' · ' + S.notes.click, x0, y0 + 12, { s: 8, b: true });
     const sy = yb + a + 22, sx = W / 2; L(pos.U1[0] + a, sy, pos.U4[0] + a, sy, BLACK, 1.5); R(sx - 50, sy - 7, 100, 14, BLACK, 1); F(sx - 49, sy - 6, 99, 13, WHITE); T(S.supply.name.split(',')[0].replace('Mean Well ', ''), sx, sy + 3.5, { s: 8, a: 'center', b: true });
     ['U1', 'U2', 'U3', 'U4'].forEach(k => L(pos[k][0] + a, sy, pos[k][0] + a, sy - 8, BLACK, 1.5));
     T('12 V trunk: ' + S.i12[f].toFixed(1) + ' A of ' + S.supply.a_max + ' A · units ' + units.map(un => S.chain[un][f].toFixed(1)).join(' / ') + ' A' + (S.supply.ok ? '' : ' · OVER 80 % OF THE SUPPLY'), pos.U1[0], sy + 18, { s: 9, c: S.supply.ok ? BLACK : BLUE, b: !S.supply.ok });
@@ -136,6 +144,7 @@ export function createSim({ body, onSelect }) {
   }
 
   function draw(f) {
+    theme();
     if (!S || !W) return; last = f;
     g.clearRect(0, 0, W, H); F(0, 0, W, H, WHITE);
     const top = Math.max(230, Math.min(H * 0.48, 360));
