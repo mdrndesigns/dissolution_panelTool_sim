@@ -1323,7 +1323,7 @@ def build(q, face="A"):
             dict(id="BUCK", name="Buck 12 V → 5 V (TPS56637, 6 A)", live="amps", unit="A", note=f"Efficiency {PW['buck_eff']:.0%}. Soft start; actuators enabled ID × {PW['inrush_ms']} ms after power-up."),
             dict(id="PTC", name="5 V groups", value=f"log {PW['ptc']['log']:g} · strip {PW['ptc']['strip']:g} · AUX {PW['ptc']['aux']:g} A",
                  note="PTC on each group: 5V_LOG to CORE on the ribbon, the strip output, the 5 V AUX terminal."),
-            dict(id="TILES", name=f"{len(tiles)} tiles", value=f"{idle:.2f} A", note=f"Constant: {', '.join(f'{tl['code']} {tl['idle']:.2f}' for tl in tiles)}."),
+            dict(id="TILES", name=f"{len(tiles)} tiles", value=f"{idle:.2f} A", note="Constant: " + ", ".join(f"{tl['code']} {tl['idle']:.2f}" for tl in tiles) + "."),
             dict(id="STRIP", name=f"Strip {strip['id'] if strip else '—'}", live="strip_a", unit="A", note=f"{n_led} LEDs, capped at {C.STRIP['cap']:.0%}: {strip_pk:.2f} A at most."),
             dict(id="OUT", name=f"{n} × {FA['name'].lower()}", live="out_amps", unit="A", note=f"On the {FA['rail']} V rail. Capped peak {pk5_act + pk12_act:.2f} A."),
             dict(id="XT30-THRU", name=("DRIVE · XT30 THRU" if face == "A" else "DRIVE · XT30 THRU · spare"), value="12 V",
@@ -1363,6 +1363,8 @@ def build(q, face="A"):
     return dict(
         tool=TOOL, version=VERSION, id=pid, face=face, route=route, cutouts=cutouts, need_stand=need, unit=unit, where=U["where"], tag=U["tag"], checks=checks,
         mist=mist, strip=strip, ribbon_mm=ribbon["mm"] if ribbon else None, thru=port(thru_tile, "XT30-THRU") if thru_tile else None, stream=U["stream"], sense=U["sense"], family=family, family_name=FA["name"],
+        # the output mount as the faceplate reads it (web/faceplate): body w × h, the lead or tube hole, the screw pair at ±sx
+        output=dict(family=family, name=FA["name"], body=list(FA["body"]), hole=FA["wire"], screw=FA["screw"], sx=FA["sx"], tube=FA.get("tube"), n=len(acts)),
         peak5=round(pk, 3), peak12=round(pk12, 3), peak_in=round(pk_in, 3),
         panel=dict(w=W, h=H, t=t, margin=m, grid=g, side=side, field=list(field)),
         structure=st, brackets=brackets, holes=holes, tiles=tiles, acts=acts, wires=wires,

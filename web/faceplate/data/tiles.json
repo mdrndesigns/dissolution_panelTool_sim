@@ -1,0 +1,1643 @@
+{
+ "tool": "islesInstitute_dissolution_panelTool",
+ "version": "0.1.0",
+ "panel": "P-U1",
+ "brief": "PCB design brief, 2 Dec 2026",
+ "standoff": 10,
+ "decisions": {
+  "date": "3 Dec 2026",
+  "solenoid": "12 V Adafruit 412 (Matthew's advice): 0.3 A each, at most 6 on at once, no second DRIVE",
+  "supply": "1 central Mean Well LRS-350-12",
+  "jacks": "XKB PJ-301M-2-B (LCSC C381126), assembled"
+ },
+ "sheet": {
+  "w": 400.0,
+  "h": 400.0,
+  "t": 5.0
+ },
+ "jack_side": "front",
+ "patch_route": "face",
+ "jack": {
+  "body": 10.0,
+  "bushing": 5.5,
+  "hole": 6.4,
+  "part": "XKB PJ-301M-2-B (LCSC C381126, verify) or Thonkiconn PJ398SM (Thonk, hand-soldered)"
+ },
+ "knob": {
+  "hole": 7.5,
+  "cap": 14.0
+ },
+ "toggle": {
+  "hole": 6.2
+ },
+ "oled": {
+  "part": "Newhaven NHD-2.7-12864WDW3, 2.7 in, 128 \u00d7 64, white, SSD1322, SPI",
+  "w": 82.0,
+  "h": 47.5,
+  "digikey": "NHD-2.7-12864WDW3-ND",
+  "stack": 4.5
+ },
+ "cv": {
+  "v_max": 2.5,
+  "out": "MCP4728 \u2192 rail-to-rail op-amp \u2192 1 k\u03a9 \u2192 jack; codes capped at 2.5 V",
+  "inp": "jack tip \u2192 10 k\u03a9 \u2192 BAT54S clamp to 3.3 V / GND \u2192 100 nF \u2192 ADS1115 (\u00b1 4.096 V); 5 V TVS at each jack",
+  "normalling": "each IN jack's switch lug \u2192 100 k\u03a9 \u2192 one shared probe GPIO; the ADC follows the probe when the jack is unpatched"
+ },
+ "ribbon": {
+  "pins": 26,
+  "max_mm": 300.0,
+  "pitch": 2.54,
+  "pinout": [
+   [
+    1,
+    "+5V_LOG"
+   ],
+   [
+    2,
+    "+5V_LOG"
+   ],
+   [
+    3,
+    "GND"
+   ],
+   [
+    4,
+    "GND"
+   ],
+   [
+    5,
+    "I2C0_SDA"
+   ],
+   [
+    6,
+    "I2C0_SCL"
+   ],
+   [
+    7,
+    "GND"
+   ],
+   [
+    8,
+    "INT_n"
+   ],
+   [
+    9,
+    "ACT_OE_n"
+   ],
+   [
+    10,
+    "AMP_SD_n"
+   ],
+   [
+    11,
+    "GND"
+   ],
+   [
+    12,
+    "LED_D0 (pixels)"
+   ],
+   [
+    13,
+    "LED_D1 (strip)"
+   ],
+   [
+    14,
+    "LED_D2 (spare)"
+   ],
+   [
+    15,
+    "GND"
+   ],
+   [
+    16,
+    "I2S0_BCLK"
+   ],
+   [
+    17,
+    "I2S0_WS"
+   ],
+   [
+    18,
+    "I2S0_DOUT"
+   ],
+   [
+    19,
+    "GND"
+   ],
+   [
+    20,
+    "I2S1_BCLK"
+   ],
+   [
+    21,
+    "I2S1_WS"
+   ],
+   [
+    22,
+    "I2S1_DOUT"
+   ],
+   [
+    23,
+    "GND"
+   ],
+   [
+    24,
+    "AUX_GPIO (pump PWM / spare)"
+   ],
+   [
+    25,
+    "HEARTBEAT (watchdog)"
+   ],
+   [
+    26,
+    "GND"
+   ]
+  ]
+ },
+ "terminals": {
+  "pitch": 3.5,
+  "poles_per_channel": 2,
+  "per_edge": 8,
+  "header_mm": 8.5,
+  "header_pitch_mm": 9.0,
+  "window_mm": 81.0,
+  "sizes": {
+   "t2": [
+    8.5,
+    7.5
+   ],
+   "t3": [
+    12.0,
+    7.5
+   ],
+   "t3w": [
+    17.2,
+    8.5
+   ],
+   "xt30": [
+    10.5,
+    9.0
+   ],
+   "ribbon": [
+    38.5,
+    8.9
+   ],
+   "rj45": [
+    16.0,
+    21.5
+   ],
+   "usb": [
+    9.0,
+    7.5
+   ]
+  },
+  "edges": {
+   "bottom": "CH01\u2013CH08 (8 \u00d7 2-pole headers at 9 mm)",
+   "left": "CH09\u2013CH16 (8 \u00d7 2-pole headers at 9 mm)",
+   "right": "XT30 IN, XT30 THRU, 5 V AUX (2 poles), PIXEL (3 poles), STRIP (3 poles, 5.08 mm)",
+   "top": "ribbon 2 \u00d7 13, AUDIO 4 \u00d7 2 poles"
+  },
+  "part": "KF2EDGR-3.5 / 15EDGRC-3.5 class, \u2265 6 A per pole, 16\u201326 AWG, ferrules",
+  "verify": "not verified on LCSC"
+ },
+ "bus": {
+  "name": "RS-485 half duplex, SP3485EN (LCSC C8963, basic), RJ45 IN / THRU, Cat5e patch leads",
+  "max_m": 100.0,
+  "order": "A then B in each container, U1 to U5",
+  "master": "U1-A (ID 1) is the clock master",
+  "term": "120 \u03a9 jumper at both chain ends",
+  "messages": [
+   "CLOCK/TICK",
+   "SOLVENT_COLOUR",
+   "ALL_OFF/SAFE",
+   "STATUS poll"
+  ]
+ },
+ "power": {
+  "v": 12.0,
+  "buck_a": 6.0,
+  "buck_eff": 0.9,
+  "fuse_in": 7.5,
+  "xt30_a": 15.0,
+  "logic_a": 0.5,
+  "bank_link_a": 2.0,
+  "ptc": {
+   "log": 0.5,
+   "strip": 3.0,
+   "aux": 2.0
+  },
+  "wire": "16 AWG silicone",
+  "mohm_per_m": 13.0,
+  "drop_max": 0.03,
+  "inrush_ms": 500
+ },
+ "gpio": {
+  "budget": 33,
+  "used": 31,
+  "note": "ESP32-S3 N16R8: octal PSRAM takes GPIO35\u201337. SDMMC 6, OLED SPI 5, I2C \u00d7 2 = 4, I2S \u00d7 2 = 6, LED data 3, RS-485 3, probe 1, OE 1, AMP_SD 1, INT 1."
+ },
+ "strip": {
+  "part": "SK6812 RGBW strip, 60 LED/m (assumed: confirm the strip)",
+  "led_a": 0.08,
+  "per_m": 60,
+  "cap": 0.4,
+  "cable": "3-core 5 V / DATA / GND, 20 AWG",
+  "y_from_face": null
+ },
+ "field": {
+  "cols": 3,
+  "rows": 3,
+  "n": 9,
+  "decided": "8 Dec 2026: a 3 \u00d7 3 grid of 9 outputs on every panel, whatever the family",
+  "channels_used": {
+   "sink": 9,
+   "mist": "CH01\u201309 (5 V bank, switched) + AUX pump",
+   "amp": "AUDIO1\u20133, 3 speakers in series on each; AUDIO4 spare",
+   "chain": "PIXEL, 1 chain of 9"
+  }
+ },
+ "families": {
+  "led": {
+   "name": "RGBW pixel",
+   "part": "SK6812RGBW-NW on a custom JLCPCB carrier (LCSC C5160656), 2 \u00d7 M2 holes, JST-PH in/out",
+   "each_a": 0.08,
+   "rail": 5,
+   "max_on": null,
+   "channel": "chain",
+   "vact": 5,
+   "per_panel": 9
+  },
+  "motor": {
+   "name": "Coin motor",
+   "part": "Vybronics VC1030B028F, 10 \u00d7 3 mm ERM, 3 V, 85 mA max (DigiKey 1670-VC1030B028F-ND)",
+   "each_a": 0.085,
+   "rail": 5,
+   "max_on": null,
+   "channel": "sink",
+   "vact": 5,
+   "per_panel": 9
+  },
+  "air": {
+   "name": "Scent tube",
+   "part": "Silicone tube 8 \u00d7 6 mm through the sheet in a printed collar; fed by a Grove Water Atomization 101020090 (DigiKey 1597-1304-ND), 5 V \u2264 0.4 A each; Adafruit 4699 air pump (1528-4699-ND) 0.6 A",
+   "each_a": 0.4,
+   "rail": 5,
+   "max_on": 4,
+   "channel": "mist",
+   "vact": 5,
+   "per_panel": 9,
+   "tube_od": 8.0,
+   "hole": 8.6
+  },
+  "sol": {
+   "name": "Solenoid",
+   "part": "Adafruit 412 push-pull, 12 V, 250\u2013300 mA (confirm the coil: 40 / 48 \u03a9 listings conflict)",
+   "each_a": 0.3,
+   "rail": 12,
+   "max_on": 6,
+   "channel": "sink",
+   "vact": 12,
+   "per_panel": 9
+  },
+  "spk": {
+   "name": "Micro speaker",
+   "part": "Same Sky CMS-28528N-L152, 28 mm, 8 \u03a9, 2 W (DigiKey 102-3841-ND); 3 in series on each MAX98357A",
+   "each_a": 0.15,
+   "rail": 5,
+   "max_on": null,
+   "channel": "amp",
+   "vact": 5,
+   "per_panel": 9,
+   "per_amp": 3
+  }
+ },
+ "rules": [
+  "Every IC pin is checked against its datasheet and recorded in pins.md.",
+  "A clean ERC or DRC does not prove the circuit: compare the netlist pin by pin.",
+  "Front side: only parts that pass through or show through the acrylic, plus all SMD parts (single-sided assembly).",
+  "Rear side: all hand-soldered THT wiring parts: terminals, XT30, RJ45, the ribbon header.",
+  "Power never on a 3.5 mm jack and never on the public face.",
+  "Basic parts preferred; the stock of every LCSC part checked on order day."
+ ],
+ "types": {
+  "core": {
+   "code": "CORE",
+   "name": "Brain + patch",
+   "outline": [
+    96,
+    96
+   ],
+   "thickness": 1.6,
+   "layers": 4,
+   "fixing": [
+    {
+     "x": -44.0,
+     "y": -44.0,
+     "d": 3.2,
+     "keepout_d": 7.0
+    },
+    {
+     "x": 44.0,
+     "y": -44.0,
+     "d": 3.2,
+     "keepout_d": 7.0
+    },
+    {
+     "x": 44.0,
+     "y": 44.0,
+     "d": 3.2,
+     "keepout_d": 7.0
+    },
+    {
+     "x": -44.0,
+     "y": 44.0,
+     "d": 3.2,
+     "keepout_d": 7.0
+    }
+   ],
+   "front": [
+    {
+     "id": "IN1",
+     "kind": "jack_in",
+     "x": -32,
+     "y": 36,
+     "hole": 6.4,
+     "label": "IN1",
+     "side": "front"
+    },
+    {
+     "id": "IN2",
+     "kind": "jack_in",
+     "x": -16,
+     "y": 36,
+     "hole": 6.4,
+     "label": "IN2",
+     "side": "front"
+    },
+    {
+     "id": "IN3",
+     "kind": "jack_in",
+     "x": 0,
+     "y": 36,
+     "hole": 6.4,
+     "label": "IN3",
+     "side": "front"
+    },
+    {
+     "id": "IN4",
+     "kind": "jack_in",
+     "x": 16,
+     "y": 36,
+     "hole": 6.4,
+     "label": "IN4",
+     "side": "front"
+    },
+    {
+     "id": "IN5",
+     "kind": "jack_in",
+     "x": 32,
+     "y": 36,
+     "hole": 6.4,
+     "label": "IN5",
+     "side": "front"
+    },
+    {
+     "id": "OUT1",
+     "kind": "jack_out",
+     "x": -32,
+     "y": 20,
+     "hole": 6.4,
+     "label": "OUT1",
+     "side": "front"
+    },
+    {
+     "id": "OUT2",
+     "kind": "jack_out",
+     "x": -16,
+     "y": 20,
+     "hole": 6.4,
+     "label": "OUT2",
+     "side": "front"
+    },
+    {
+     "id": "OUT3",
+     "kind": "jack_out",
+     "x": 0,
+     "y": 20,
+     "hole": 6.4,
+     "label": "OUT3",
+     "side": "front"
+    },
+    {
+     "id": "OUT4",
+     "kind": "jack_out",
+     "x": 16,
+     "y": 20,
+     "hole": 6.4,
+     "label": "OUT4",
+     "side": "front"
+    },
+    {
+     "id": "OUT5",
+     "kind": "jack_out",
+     "x": 32,
+     "y": 20,
+     "hole": 6.4,
+     "label": "OUT5",
+     "side": "front"
+    },
+    {
+     "id": "OLED",
+     "kind": "oled",
+     "x": 0,
+     "y": -16,
+     "w": 82.0,
+     "h": 47.5,
+     "side": "front"
+    },
+    {
+     "id": "STATUS",
+     "kind": "pixel",
+     "x": 44,
+     "y": -30,
+     "w": 5,
+     "h": 5,
+     "side": "front"
+    },
+    {
+     "id": "MCU",
+     "kind": "chip",
+     "x": -30,
+     "y": -40,
+     "w": 18,
+     "h": 25.5,
+     "rot": 90,
+     "side": "front"
+    },
+    {
+     "id": "SD",
+     "kind": "chip",
+     "x": -6,
+     "y": -40,
+     "w": 14,
+     "h": 15,
+     "side": "front"
+    }
+   ],
+   "rear": [
+    {
+     "id": "RIBBON",
+     "kind": "ribbon",
+     "x": 0,
+     "y": 43.5,
+     "w": 38.5,
+     "h": 8.9,
+     "edge": "top",
+     "side": "rear"
+    },
+    {
+     "id": "RJ45-IN",
+     "kind": "rj45",
+     "x": -37,
+     "y": -24,
+     "w": 21.5,
+     "h": 16.0,
+     "edge": "left",
+     "side": "rear"
+    },
+    {
+     "id": "RJ45-THRU",
+     "kind": "rj45",
+     "x": 37,
+     "y": -24,
+     "w": 21.5,
+     "h": 16.0,
+     "edge": "right",
+     "side": "rear"
+    },
+    {
+     "id": "USB",
+     "kind": "usb",
+     "x": 0,
+     "y": -44,
+     "w": 9.0,
+     "h": 7.5,
+     "edge": "bottom",
+     "side": "rear"
+    },
+    {
+     "id": "ID",
+     "kind": "dip",
+     "x": 20,
+     "y": -30,
+     "w": 10,
+     "h": 8,
+     "side": "rear"
+    }
+   ],
+   "parts": [
+    {
+     "id": "IN1",
+     "kind": "jack_in",
+     "x": -32,
+     "y": 36,
+     "hole": 6.4,
+     "label": "IN1"
+    },
+    {
+     "id": "IN2",
+     "kind": "jack_in",
+     "x": -16,
+     "y": 36,
+     "hole": 6.4,
+     "label": "IN2"
+    },
+    {
+     "id": "IN3",
+     "kind": "jack_in",
+     "x": 0,
+     "y": 36,
+     "hole": 6.4,
+     "label": "IN3"
+    },
+    {
+     "id": "IN4",
+     "kind": "jack_in",
+     "x": 16,
+     "y": 36,
+     "hole": 6.4,
+     "label": "IN4"
+    },
+    {
+     "id": "IN5",
+     "kind": "jack_in",
+     "x": 32,
+     "y": 36,
+     "hole": 6.4,
+     "label": "IN5"
+    },
+    {
+     "id": "OUT1",
+     "kind": "jack_out",
+     "x": -32,
+     "y": 20,
+     "hole": 6.4,
+     "label": "OUT1"
+    },
+    {
+     "id": "OUT2",
+     "kind": "jack_out",
+     "x": -16,
+     "y": 20,
+     "hole": 6.4,
+     "label": "OUT2"
+    },
+    {
+     "id": "OUT3",
+     "kind": "jack_out",
+     "x": 0,
+     "y": 20,
+     "hole": 6.4,
+     "label": "OUT3"
+    },
+    {
+     "id": "OUT4",
+     "kind": "jack_out",
+     "x": 16,
+     "y": 20,
+     "hole": 6.4,
+     "label": "OUT4"
+    },
+    {
+     "id": "OUT5",
+     "kind": "jack_out",
+     "x": 32,
+     "y": 20,
+     "hole": 6.4,
+     "label": "OUT5"
+    },
+    {
+     "id": "OLED",
+     "kind": "oled",
+     "x": 0,
+     "y": -16,
+     "w": 82.0,
+     "h": 47.5
+    },
+    {
+     "id": "STATUS",
+     "kind": "pixel",
+     "x": 44,
+     "y": -30,
+     "w": 5,
+     "h": 5
+    },
+    {
+     "id": "MCU",
+     "kind": "chip",
+     "x": -30,
+     "y": -40,
+     "w": 18,
+     "h": 25.5,
+     "rot": 90
+    },
+    {
+     "id": "SD",
+     "kind": "chip",
+     "x": -6,
+     "y": -40,
+     "w": 14,
+     "h": 15
+    },
+    {
+     "id": "RIBBON",
+     "kind": "ribbon",
+     "x": 0,
+     "y": 43.5,
+     "w": 38.5,
+     "h": 8.9,
+     "rear": true,
+     "edge": "top"
+    },
+    {
+     "id": "RJ45-IN",
+     "kind": "rj45",
+     "x": -37,
+     "y": -24,
+     "w": 21.5,
+     "h": 16.0,
+     "rear": true,
+     "edge": "left"
+    },
+    {
+     "id": "RJ45-THRU",
+     "kind": "rj45",
+     "x": 37,
+     "y": -24,
+     "w": 21.5,
+     "h": 16.0,
+     "rear": true,
+     "edge": "right"
+    },
+    {
+     "id": "USB",
+     "kind": "usb",
+     "x": 0,
+     "y": -44,
+     "w": 9.0,
+     "h": 7.5,
+     "rear": true,
+     "edge": "bottom"
+    },
+    {
+     "id": "ID",
+     "kind": "dip",
+     "x": 20,
+     "y": -30,
+     "w": 10,
+     "h": 8,
+     "rear": true
+    }
+   ],
+   "idle_a": 0.45,
+   "channels": null,
+   "amps": null,
+   "bom": [
+    {
+     "block": "MCU",
+     "part": "ESP32-S3-WROOM-1-N16R8",
+     "number": "LCSC C2913202",
+     "status": "extended",
+     "note": "stock ~19k; check on order day"
+    },
+    {
+     "block": "ADC",
+     "part": "ADS1115IDGSR \u00d7 2 (16-bit, 4 ch): 5 CV in + ID ladder + 5 V monitor",
+     "number": "LCSC C37593",
+     "status": "extended",
+     "note": "stock ~26k"
+    },
+    {
+     "block": "DAC",
+     "part": "MCP4728-E/UN \u00d7 2 (12-bit, 4 ch): 5 CV out + 3 spare",
+     "number": "LCSC C108207",
+     "status": "extended",
+     "note": "stock not captured"
+    },
+    {
+     "block": "Op-amp",
+     "part": "Rail-to-rail quad op-amp, MCP6004 / TLV9004 class, at 5 V",
+     "number": "LCSC \u2014",
+     "status": "verify",
+     "note": "part not chosen"
+    },
+    {
+     "block": "Bus",
+     "part": "SP3485EN-L/TR + 120 \u03a9 termination jumper + failsafe bias",
+     "number": "LCSC C8963",
+     "status": "basic",
+     "note": ""
+    },
+    {
+     "block": "Jacks",
+     "part": "XKB PJ-301M-2-B mono, tip switch \u00d7 10, assembled (decided 3 Dec 2026)",
+     "number": "LCSC C381126",
+     "status": "verify",
+     "note": "check LCSC stock on order day"
+    },
+    {
+     "block": "Display",
+     "part": "NHD-2.7-12864WDW3 on a 1 \u00d7 20 header, raised on standoffs",
+     "number": "DigiKey NHD-2.7-12864WDW3-ND",
+     "status": "digikey",
+     "note": "2,036 in stock; 18-week lead time if it runs out"
+    },
+    {
+     "block": "3.3 V",
+     "part": "LDO 1 A class (AMS1117-3.3)",
+     "number": "LCSC \u2014",
+     "status": "verify",
+     "note": "LCSC number not verified"
+    },
+    {
+     "block": "Protection",
+     "part": "BAT54S clamps, 5 V TVS at each jack (ESD9B class), PTC 0.5 A on 5V_LOG",
+     "number": "LCSC \u2014",
+     "status": "verify",
+     "note": "numbers not verified"
+    },
+    {
+     "block": "RJ45",
+     "part": "RJ45 IN / THRU \u00d7 2",
+     "number": "LCSC \u2014",
+     "status": "verify",
+     "note": "number not verified"
+    },
+    {
+     "block": "Ribbon",
+     "part": "2 \u00d7 13 shrouded keyed box header",
+     "number": "LCSC \u2014",
+     "status": "verify",
+     "note": "number not verified"
+    },
+    {
+     "block": "microSD",
+     "part": "SDMMC 4-bit socket",
+     "number": "LCSC \u2014",
+     "status": "verify",
+     "note": "number not verified"
+    },
+    {
+     "block": "USB",
+     "part": "USB-C, CC 5.1 k\u03a9, ESD",
+     "number": "LCSC \u2014",
+     "status": "verify",
+     "note": ""
+    },
+    {
+     "block": "ID",
+     "part": "4-bit DIP switch (unit 1\u20135 + face), read as an analog ladder",
+     "number": "LCSC \u2014",
+     "status": "verify",
+     "note": ""
+    }
+   ]
+  },
+  "drive": {
+   "code": "DRIVE",
+   "name": "Power + actuators",
+   "outline": [
+    96,
+    96
+   ],
+   "thickness": 1.6,
+   "layers": 2,
+   "fixing": [
+    {
+     "x": -44.0,
+     "y": -44.0,
+     "d": 3.2,
+     "keepout_d": 7.0
+    },
+    {
+     "x": 44.0,
+     "y": -44.0,
+     "d": 3.2,
+     "keepout_d": 7.0
+    },
+    {
+     "x": 44.0,
+     "y": 44.0,
+     "d": 3.2,
+     "keepout_d": 7.0
+    },
+    {
+     "x": -44.0,
+     "y": 44.0,
+     "d": 3.2,
+     "keepout_d": 7.0
+    }
+   ],
+   "front": [
+    {
+     "id": "LEVEL",
+     "kind": "knob",
+     "x": -28,
+     "y": 22,
+     "hole": 7.5,
+     "label": "LEVEL",
+     "side": "front"
+    },
+    {
+     "id": "RATE",
+     "kind": "knob",
+     "x": 0,
+     "y": 22,
+     "hole": 7.5,
+     "label": "RATE",
+     "side": "front"
+    },
+    {
+     "id": "MIX",
+     "kind": "knob",
+     "x": 28,
+     "y": 22,
+     "hole": 7.5,
+     "label": "MIX",
+     "side": "front"
+    },
+    {
+     "id": "ACT",
+     "kind": "toggle",
+     "x": -16,
+     "y": -14,
+     "hole": 6.2,
+     "label": "ACT",
+     "side": "front"
+    },
+    {
+     "id": "MODE",
+     "kind": "toggle",
+     "x": 16,
+     "y": -14,
+     "hole": 6.2,
+     "label": "MODE",
+     "side": "front"
+    },
+    {
+     "id": "BUCK",
+     "kind": "chip",
+     "x": 0,
+     "y": 4,
+     "w": 16,
+     "h": 12,
+     "side": "front"
+    },
+    {
+     "id": "SINK",
+     "kind": "chip",
+     "x": -30,
+     "y": -30,
+     "w": 22,
+     "h": 12,
+     "side": "front"
+    },
+    {
+     "id": "PWM",
+     "kind": "chip",
+     "x": 0,
+     "y": -30,
+     "w": 8,
+     "h": 10,
+     "side": "front"
+    },
+    {
+     "id": "AMP",
+     "kind": "chip",
+     "x": 30,
+     "y": -30,
+     "w": 22,
+     "h": 12,
+     "side": "front"
+    }
+   ],
+   "rear": [
+    {
+     "id": "CH01",
+     "kind": "term",
+     "x": -31.5,
+     "y": -44,
+     "w": 8.5,
+     "h": 7.5,
+     "edge": "bottom",
+     "side": "rear"
+    },
+    {
+     "id": "CH02",
+     "kind": "term",
+     "x": -22.5,
+     "y": -44,
+     "w": 8.5,
+     "h": 7.5,
+     "edge": "bottom",
+     "side": "rear"
+    },
+    {
+     "id": "CH03",
+     "kind": "term",
+     "x": -13.5,
+     "y": -44,
+     "w": 8.5,
+     "h": 7.5,
+     "edge": "bottom",
+     "side": "rear"
+    },
+    {
+     "id": "CH04",
+     "kind": "term",
+     "x": -4.5,
+     "y": -44,
+     "w": 8.5,
+     "h": 7.5,
+     "edge": "bottom",
+     "side": "rear"
+    },
+    {
+     "id": "CH05",
+     "kind": "term",
+     "x": 4.5,
+     "y": -44,
+     "w": 8.5,
+     "h": 7.5,
+     "edge": "bottom",
+     "side": "rear"
+    },
+    {
+     "id": "CH06",
+     "kind": "term",
+     "x": 13.5,
+     "y": -44,
+     "w": 8.5,
+     "h": 7.5,
+     "edge": "bottom",
+     "side": "rear"
+    },
+    {
+     "id": "CH07",
+     "kind": "term",
+     "x": 22.5,
+     "y": -44,
+     "w": 8.5,
+     "h": 7.5,
+     "edge": "bottom",
+     "side": "rear"
+    },
+    {
+     "id": "CH08",
+     "kind": "term",
+     "x": 31.5,
+     "y": -44,
+     "w": 8.5,
+     "h": 7.5,
+     "edge": "bottom",
+     "side": "rear"
+    },
+    {
+     "id": "CH09",
+     "kind": "term",
+     "x": -44,
+     "y": -31.5,
+     "w": 7.5,
+     "h": 8.5,
+     "edge": "left",
+     "side": "rear"
+    },
+    {
+     "id": "CH10",
+     "kind": "term",
+     "x": -44,
+     "y": -22.5,
+     "w": 7.5,
+     "h": 8.5,
+     "edge": "left",
+     "side": "rear"
+    },
+    {
+     "id": "CH11",
+     "kind": "term",
+     "x": -44,
+     "y": -13.5,
+     "w": 7.5,
+     "h": 8.5,
+     "edge": "left",
+     "side": "rear"
+    },
+    {
+     "id": "CH12",
+     "kind": "term",
+     "x": -44,
+     "y": -4.5,
+     "w": 7.5,
+     "h": 8.5,
+     "edge": "left",
+     "side": "rear"
+    },
+    {
+     "id": "CH13",
+     "kind": "term",
+     "x": -44,
+     "y": 4.5,
+     "w": 7.5,
+     "h": 8.5,
+     "edge": "left",
+     "side": "rear"
+    },
+    {
+     "id": "CH14",
+     "kind": "term",
+     "x": -44,
+     "y": 13.5,
+     "w": 7.5,
+     "h": 8.5,
+     "edge": "left",
+     "side": "rear"
+    },
+    {
+     "id": "CH15",
+     "kind": "term",
+     "x": -44,
+     "y": 22.5,
+     "w": 7.5,
+     "h": 8.5,
+     "edge": "left",
+     "side": "rear"
+    },
+    {
+     "id": "CH16",
+     "kind": "term",
+     "x": -44,
+     "y": 31.5,
+     "w": 7.5,
+     "h": 8.5,
+     "edge": "left",
+     "side": "rear"
+    },
+    {
+     "id": "XT30-IN",
+     "kind": "xt30",
+     "x": 43.5,
+     "y": 34,
+     "w": 9.0,
+     "h": 10.5,
+     "edge": "right",
+     "side": "rear"
+    },
+    {
+     "id": "XT30-THRU",
+     "kind": "xt30",
+     "x": 43.5,
+     "y": 22,
+     "w": 9.0,
+     "h": 10.5,
+     "edge": "right",
+     "side": "rear"
+    },
+    {
+     "id": "AUX",
+     "kind": "term",
+     "x": 44,
+     "y": 11,
+     "w": 7.5,
+     "h": 8.5,
+     "edge": "right",
+     "side": "rear"
+    },
+    {
+     "id": "PIXEL",
+     "kind": "term",
+     "x": 44,
+     "y": 0,
+     "w": 7.5,
+     "h": 12.0,
+     "edge": "right",
+     "side": "rear"
+    },
+    {
+     "id": "STRIP",
+     "kind": "term",
+     "x": 43.5,
+     "y": -16,
+     "w": 8.5,
+     "h": 17.2,
+     "edge": "right",
+     "side": "rear"
+    },
+    {
+     "id": "RIBBON",
+     "kind": "ribbon",
+     "x": -19.5,
+     "y": 43.5,
+     "w": 38.5,
+     "h": 8.9,
+     "edge": "top",
+     "side": "rear"
+    },
+    {
+     "id": "AUDIO1",
+     "kind": "term",
+     "x": 6,
+     "y": 44,
+     "w": 8.5,
+     "h": 7.5,
+     "edge": "top",
+     "side": "rear"
+    },
+    {
+     "id": "AUDIO2",
+     "kind": "term",
+     "x": 15,
+     "y": 44,
+     "w": 8.5,
+     "h": 7.5,
+     "edge": "top",
+     "side": "rear"
+    },
+    {
+     "id": "AUDIO3",
+     "kind": "term",
+     "x": 24,
+     "y": 44,
+     "w": 8.5,
+     "h": 7.5,
+     "edge": "top",
+     "side": "rear"
+    },
+    {
+     "id": "AUDIO4",
+     "kind": "term",
+     "x": 33,
+     "y": 44,
+     "w": 8.5,
+     "h": 7.5,
+     "edge": "top",
+     "side": "rear"
+    }
+   ],
+   "parts": [
+    {
+     "id": "LEVEL",
+     "kind": "knob",
+     "x": -28,
+     "y": 22,
+     "hole": 7.5,
+     "label": "LEVEL"
+    },
+    {
+     "id": "RATE",
+     "kind": "knob",
+     "x": 0,
+     "y": 22,
+     "hole": 7.5,
+     "label": "RATE"
+    },
+    {
+     "id": "MIX",
+     "kind": "knob",
+     "x": 28,
+     "y": 22,
+     "hole": 7.5,
+     "label": "MIX"
+    },
+    {
+     "id": "ACT",
+     "kind": "toggle",
+     "x": -16,
+     "y": -14,
+     "hole": 6.2,
+     "label": "ACT"
+    },
+    {
+     "id": "MODE",
+     "kind": "toggle",
+     "x": 16,
+     "y": -14,
+     "hole": 6.2,
+     "label": "MODE"
+    },
+    {
+     "id": "BUCK",
+     "kind": "chip",
+     "x": 0,
+     "y": 4,
+     "w": 16,
+     "h": 12
+    },
+    {
+     "id": "SINK",
+     "kind": "chip",
+     "x": -30,
+     "y": -30,
+     "w": 22,
+     "h": 12
+    },
+    {
+     "id": "PWM",
+     "kind": "chip",
+     "x": 0,
+     "y": -30,
+     "w": 8,
+     "h": 10
+    },
+    {
+     "id": "AMP",
+     "kind": "chip",
+     "x": 30,
+     "y": -30,
+     "w": 22,
+     "h": 12
+    },
+    {
+     "id": "CH01",
+     "kind": "term",
+     "x": -31.5,
+     "y": -44,
+     "w": 8.5,
+     "h": 7.5,
+     "rear": true,
+     "edge": "bottom"
+    },
+    {
+     "id": "CH02",
+     "kind": "term",
+     "x": -22.5,
+     "y": -44,
+     "w": 8.5,
+     "h": 7.5,
+     "rear": true,
+     "edge": "bottom"
+    },
+    {
+     "id": "CH03",
+     "kind": "term",
+     "x": -13.5,
+     "y": -44,
+     "w": 8.5,
+     "h": 7.5,
+     "rear": true,
+     "edge": "bottom"
+    },
+    {
+     "id": "CH04",
+     "kind": "term",
+     "x": -4.5,
+     "y": -44,
+     "w": 8.5,
+     "h": 7.5,
+     "rear": true,
+     "edge": "bottom"
+    },
+    {
+     "id": "CH05",
+     "kind": "term",
+     "x": 4.5,
+     "y": -44,
+     "w": 8.5,
+     "h": 7.5,
+     "rear": true,
+     "edge": "bottom"
+    },
+    {
+     "id": "CH06",
+     "kind": "term",
+     "x": 13.5,
+     "y": -44,
+     "w": 8.5,
+     "h": 7.5,
+     "rear": true,
+     "edge": "bottom"
+    },
+    {
+     "id": "CH07",
+     "kind": "term",
+     "x": 22.5,
+     "y": -44,
+     "w": 8.5,
+     "h": 7.5,
+     "rear": true,
+     "edge": "bottom"
+    },
+    {
+     "id": "CH08",
+     "kind": "term",
+     "x": 31.5,
+     "y": -44,
+     "w": 8.5,
+     "h": 7.5,
+     "rear": true,
+     "edge": "bottom"
+    },
+    {
+     "id": "CH09",
+     "kind": "term",
+     "x": -44,
+     "y": -31.5,
+     "w": 7.5,
+     "h": 8.5,
+     "rear": true,
+     "edge": "left"
+    },
+    {
+     "id": "CH10",
+     "kind": "term",
+     "x": -44,
+     "y": -22.5,
+     "w": 7.5,
+     "h": 8.5,
+     "rear": true,
+     "edge": "left"
+    },
+    {
+     "id": "CH11",
+     "kind": "term",
+     "x": -44,
+     "y": -13.5,
+     "w": 7.5,
+     "h": 8.5,
+     "rear": true,
+     "edge": "left"
+    },
+    {
+     "id": "CH12",
+     "kind": "term",
+     "x": -44,
+     "y": -4.5,
+     "w": 7.5,
+     "h": 8.5,
+     "rear": true,
+     "edge": "left"
+    },
+    {
+     "id": "CH13",
+     "kind": "term",
+     "x": -44,
+     "y": 4.5,
+     "w": 7.5,
+     "h": 8.5,
+     "rear": true,
+     "edge": "left"
+    },
+    {
+     "id": "CH14",
+     "kind": "term",
+     "x": -44,
+     "y": 13.5,
+     "w": 7.5,
+     "h": 8.5,
+     "rear": true,
+     "edge": "left"
+    },
+    {
+     "id": "CH15",
+     "kind": "term",
+     "x": -44,
+     "y": 22.5,
+     "w": 7.5,
+     "h": 8.5,
+     "rear": true,
+     "edge": "left"
+    },
+    {
+     "id": "CH16",
+     "kind": "term",
+     "x": -44,
+     "y": 31.5,
+     "w": 7.5,
+     "h": 8.5,
+     "rear": true,
+     "edge": "left"
+    },
+    {
+     "id": "XT30-IN",
+     "kind": "xt30",
+     "x": 43.5,
+     "y": 34,
+     "w": 9.0,
+     "h": 10.5,
+     "rear": true,
+     "edge": "right"
+    },
+    {
+     "id": "XT30-THRU",
+     "kind": "xt30",
+     "x": 43.5,
+     "y": 22,
+     "w": 9.0,
+     "h": 10.5,
+     "rear": true,
+     "edge": "right"
+    },
+    {
+     "id": "AUX",
+     "kind": "term",
+     "x": 44,
+     "y": 11,
+     "w": 7.5,
+     "h": 8.5,
+     "rear": true,
+     "edge": "right"
+    },
+    {
+     "id": "PIXEL",
+     "kind": "term",
+     "x": 44,
+     "y": 0,
+     "w": 7.5,
+     "h": 12.0,
+     "rear": true,
+     "edge": "right"
+    },
+    {
+     "id": "STRIP",
+     "kind": "term",
+     "x": 43.5,
+     "y": -16,
+     "w": 8.5,
+     "h": 17.2,
+     "rear": true,
+     "edge": "right"
+    },
+    {
+     "id": "RIBBON",
+     "kind": "ribbon",
+     "x": -19.5,
+     "y": 43.5,
+     "w": 38.5,
+     "h": 8.9,
+     "rear": true,
+     "edge": "top"
+    },
+    {
+     "id": "AUDIO1",
+     "kind": "term",
+     "x": 6,
+     "y": 44,
+     "w": 8.5,
+     "h": 7.5,
+     "rear": true,
+     "edge": "top"
+    },
+    {
+     "id": "AUDIO2",
+     "kind": "term",
+     "x": 15,
+     "y": 44,
+     "w": 8.5,
+     "h": 7.5,
+     "rear": true,
+     "edge": "top"
+    },
+    {
+     "id": "AUDIO3",
+     "kind": "term",
+     "x": 24,
+     "y": 44,
+     "w": 8.5,
+     "h": 7.5,
+     "rear": true,
+     "edge": "top"
+    },
+    {
+     "id": "AUDIO4",
+     "kind": "term",
+     "x": 33,
+     "y": 44,
+     "w": 8.5,
+     "h": 7.5,
+     "rear": true,
+     "edge": "top"
+    }
+   ],
+   "idle_a": 0.05,
+   "channels": 16,
+   "amps": 4,
+   "bom": [
+    {
+     "block": "Power in / thru",
+     "part": "Amass XT30PW-M30.G.Y right-angle \u00d7 2 (15 A, 16\u201320 AWG)",
+     "number": "LCSC C431092",
+     "status": "extended",
+     "note": "~20k stock; verify the mating sex"
+    },
+    {
+     "block": "Buck",
+     "part": "TPS56637RPAR, 4.5\u201328 V in, 6 A (alternative SY8205FCC C111875, 5 A, different footprint)",
+     "number": "LCSC C841386",
+     "status": "extended",
+     "note": "stock 1,450 in one snapshot, 0 in another"
+    },
+    {
+     "block": "PWM",
+     "part": "PCA9685PW,118, 16 ch (same-footprint alternative PCA9685PW/Q900,118 C92206)",
+     "number": "LCSC C2678753",
+     "status": "extended",
+     "note": "one snapshot showed out of stock"
+    },
+    {
+     "block": "Switch",
+     "part": "AO3400A SOT-23 \u00d7 16 + 100 \u03a9 gate + 100 k\u03a9 pull-down",
+     "number": "LCSC C20917",
+     "status": "basic",
+     "note": ""
+    },
+    {
+     "block": "Flyback",
+     "part": "SS34 SMA 3 A Schottky \u00d7 16",
+     "number": "LCSC C8678",
+     "status": "basic",
+     "note": ""
+    },
+    {
+     "block": "LED level shift",
+     "part": "SN74AHCT1G125DBVR \u00d7 3 + 33 \u03a9 series",
+     "number": "LCSC C7484",
+     "status": "extended",
+     "note": "~7.7k stock; avoid Nexperia C12495 (6 in stock)"
+    },
+    {
+     "block": "Audio",
+     "part": "MAX98357AETE+T \u00d7 4, I2S mono class-D",
+     "number": "LCSC C910544",
+     "status": "extended",
+     "note": "past stock-outs at JLCPCB: check on order day"
+    },
+    {
+     "block": "Monitor",
+     "part": "INA226-class 12 V current / voltage monitor + NTC",
+     "number": "LCSC \u2014",
+     "status": "verify",
+     "note": "number not verified"
+    },
+    {
+     "block": "Knobs",
+     "part": "ADS1115 (0x49) reads LEVEL, RATE, MIX and the 2 toggles",
+     "number": "LCSC C37593",
+     "status": "extended",
+     "note": ""
+    },
+    {
+     "block": "Bulk",
+     "part": "1000 \u00b5F / 25 V on 12 V; 470 \u00b5F on each VACT bank; 220 \u00b5F on the strip output",
+     "number": "LCSC \u2014",
+     "status": "verify",
+     "note": ""
+    },
+    {
+     "block": "Protection",
+     "part": "Reverse-polarity P-FET; 7.5 A fuse or eFuse; PTC 0.5 A log, 3 A strip, 2 A AUX",
+     "number": "LCSC \u2014",
+     "status": "verify",
+     "note": ""
+    },
+    {
+     "block": "Terminals",
+     "part": "3.5 mm pluggable, KF2EDGR-3.5 / 15EDGRC-3.5 class, \u2265 6 A per pole",
+     "number": "LCSC \u2014",
+     "status": "verify",
+     "note": "not verified on LCSC"
+    },
+    {
+     "block": "Watchdog",
+     "part": "Retriggerable monostable: releases OE if HEARTBEAT stops",
+     "number": "LCSC \u2014",
+     "status": "verify",
+     "note": "part not selected"
+    },
+    {
+     "block": "Links",
+     "part": "2512 0 \u03a9: VACT 5 V / 12 V for each bank, series R per channel",
+     "number": "LCSC \u2014",
+     "status": "basic",
+     "note": "hand-fitted at install"
+    }
+   ]
+  }
+ },
+ "placed": [
+  {
+   "id": "T1",
+   "type": "core",
+   "code": "CORE",
+   "x": 300.0,
+   "y": 200.0,
+   "z": -15.0
+  },
+  {
+   "id": "T2",
+   "type": "drive",
+   "code": "DRIVE",
+   "x": 300.0,
+   "y": 100.0,
+   "z": -15.0
+  }
+ ]
+}

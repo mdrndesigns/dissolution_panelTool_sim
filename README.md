@@ -10,7 +10,8 @@ and the tile data for the circuit boards.
     python3 server.py              # http://localhost:8151
     python3 server.py 9000         # another port
     python3 server.py --log        # print every request (default: only errors and exports)
-    python3 -m unittest discover tests
+    python3 -m unittest discover tests      # the engine, the simulation and the link to the faceplate tool
+    node tests/faceplate.mjs                # the faceplate tool (web/faceplate)
 
 Python 3.10 or later, standard library only. Nothing to install.
 
@@ -22,7 +23,7 @@ All the words on the page are in Simplified Technical English (ASD-STE100 rules)
 | --- | --- |
 | Left column | The controls in 8 numbered groups. Each group and each control has one line that tells you what it is |
 | Top of the column | Jump buttons (one for each group), a search box, `Open all`, `Close all`, `Hints: on/off` |
-| Top bar (dock) | The panel that is drawn, one button for each window, the layouts, `Controls` (hides the column) |
+| Top bars | Row 1: `Show` (panel, container, installation), the layouts, `Controls` (hides the column). Row 2: one button for each window, in 5 groups: Play, Electrics, Sheet, Plan, Check. Row 3: the panel that is drawn and its checks |
 | Stage | The panel on its frame, with names. `Show` selects the scope: Panel (close view), Container (the 800 × 240 × 400 unit with both panels and its legs), Installation (the 5 units of Rev E). A name never covers another name |
 | 1 Loop | What the simulation does: the rule, the drive formula, play / stop / step / scrub, the values at this instant, the level of each output |
 | 2 Power + signal | The path of the power (supply to outputs) and of the signal (reading to outputs), with live values. Also what the model does not include |
@@ -34,19 +35,51 @@ All the words on the page are in Simplified Technical English (ASD-STE100 rules)
 | 8 Cabling | The 4 patch-cable routes side by side (sheet, cable, visitor, good, bad, lengths). Click one to use it |
 | 9 Brief | The build plan of the brief: decisions, budget, calendar, risks |
 | S Simulation | The 10 panels playing together: outputs, strips, patch cables, the 12 V trunk. Click a panel: its CORE jacks in volts, DRIVE rails against their limits, channels, and the heating of the narrowest copper. Group 9 sets the board state, the firmware caps, the faults and the test mode |
+| L Faceplate | The faceplate tool: what is cut through this panel's sheet and what is engraved on it, on a grid matrix. The sheet, the frame screws, the tiles and the outputs follow the engine; add holes, slots, windows, grilles, text, lines, shapes and patterns; export the laser file (SVG or DXF), the hole table and `faceplate.json`. The 3D view draws what it adds on the sheet. Layout `Face` opens it over the whole stage |
 
 `web/simwin.js` draws window S from `installation.json` → `system` (`py/dispanel/sim.py`); the tests of the simulation are in `tests/test_sim.py`.
 
 ### Windows
 
-- Drag the title bar to move a window. Drag the lower right corner to change its size.
-- `—` minimizes a window to its title bar. `×` closes it. Double-click the title bar also minimizes.
-- Layouts: `Build`, `Power`, `Sheet`, `Clear`. The page keeps your arrangement in the browser.
-- Keys: `1` to `9` show or hide a window, `0` hides all, `Space` plays or stops, `←` `→` step 1 frame,
+- A window floats, or is docked to the left, right, top or bottom edge of the stage. The drawing keeps the space in the
+  middle. Windows docked to one edge share it; drag the inner edge of that group to change its size.
+- Drag the title bar to move a window. Drop it near an edge of the stage to dock it there (the edge lights up). Drag a
+  docked window's title bar away to float it again. `▦` on the title bar gives the same choices.
+- `▢` maximizes a window over the whole view; press it again to restore. `—` minimizes: a docked window folds to its
+  title bar in its group, a floating one goes to the tray along the bottom of the view; click the bar to bring it back.
+  Double-click the title bar also minimizes. `×` closes; the window's button on row 2, or its key, opens it again.
+- The button of each window carries a mark for where it is: ◧ left, ◨ right, ⬒ top, ⬓ bottom, ▢ maximized; underlined = minimized.
+- Drag the lower right corner of a floating window to change its size.
+- Layouts: `Build`, `Power`, `Sheet`, `Cabling`, `Wiring`, `Brief`, `Outputs`, `Sim`, `Face`, `Clear`: arrangements on the
+  edges, one for each kind of work (the tool tip of each button says what it opens where). The page keeps what you change in the browser.
+- Keys: `1` to `9`, `S` and `L` show or hide a window, `0` hides all, `Space` plays or stops, `←` `→` step 1 frame,
   `F` `B` `D` front / back / 3D, `Q` `W` `E` panel / container / installation, `C` shows or hides the control column.
 
 A refused state shows one blue line at the bottom, and the last good drawing stays.
 Blue is what is on at this instant: an output, the data line, a jack that carries a signal.
+
+## The faceplate (window L)
+
+`web/faceplate/` is the faceplate tool (`islesInstitute_dissolution_faceplateTool`, merged on 8 Dec 2026): its own page, in
+an iframe in window L, sharing `web/controlgui.js`. It designs the face of the sheet in 2D on a grid matrix and writes the
+laser file. The two tools talk through `postMessage`:
+
+- After every build this page posts the engine's answer (`/preview.json`) to the faceplate. With **File › Follow the
+  panel tool** on (the default) the faceplate moves its tiles, output mounts and frame screws to where the engine put them,
+  sets the sheet, the frame profile and the field, and keeps everything you added. **Start again from the panel tool
+  layout** makes a new design from it.
+- After every rebuild the faceplate posts back the face it made. The 3D view draws the cuts it adds and all its engraving
+  on this panel's sheet, in place of the engine's own scored names; the window's title bar counts its holes and warnings.
+- The engine owns where the sheet, the frame screws (`holes` of kind `mount`), the tiles (`tiles[].parts` with a `hole`)
+  and the outputs (`acts`, `output`) are. The faceplate owns the rest of the face and the laser file: **File › Export for
+  the laser (SVG)**, DXF, the hole table (CSV), `faceplate.json`. The engine's own export (the pinned button) still writes
+  the sheet as the engine cuts it, without the faceplate's additions.
+- Fonts: `web/faceplate/fonts/` (OTF, TTF, WOFF, listed in `index.json`; `fonts.json` names the primary and secondary face).
+  PCB art templates: `web/faceplate/pcbs/`, logos: `web/faceplate/logos/`. `python3 tests/test_faceplate.py --write`
+  refreshes the file lists and the snapshots in `web/faceplate/data/` (the engine's answer the tool starts from on its own,
+  at `/faceplate/`).
+- Colours on the faceplate's screen: cuts red, engraving and everything live blue, as in its own tool. The laser file's
+  colours are its settings (Sheet › Laser): black cut, blue score, red fill.
 
 ## The frame
 
